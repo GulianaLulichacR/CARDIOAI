@@ -32,13 +32,15 @@ def query(
         result = answer_question(db, user, payload.question, language=payload.language)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    action_names = ",".join(a.get("type", "") for a in result.get("actions", []))
+    action_note = f" [actions: {action_names}]" if action_names else ""
     log_action(
         db,
         user=user,
         action="consulta_voz" if payload.channel == "voice" else "consulta_asistente",
         module="assistant",
         entity="consulta",
-        detail=f"[{payload.language}/{payload.channel}] {payload.question[:180]}",
+        detail=f"[{payload.language}/{payload.channel}]{action_note} {payload.question[:160]}",
         request=request,
     )
     db.commit()

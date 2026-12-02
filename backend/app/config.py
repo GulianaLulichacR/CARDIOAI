@@ -52,9 +52,11 @@ class Settings(BaseSettings):
 
     mlflow_enabled: bool = False
     mlflow_tracking_uri: str = f"file:///{(DATA_DIR / 'mlruns').as_posix()}"
-    llm_provider: str = "none"  # none | openai (opcional, requiere credenciales)
+    llm_provider: str = "none"  # none | openai | gemini (opcional, requiere credenciales)
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
 
     @property
     def cors_origin_list(self) -> list[str]:

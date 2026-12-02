@@ -18,6 +18,11 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..models import KnowledgeDocument, ModelRun, Patient, Prediction
+from .gemini_assistant import (
+    build_action_confirmation,
+    detect_local_actions,
+    query_gemini,
+)
 
 DISCLAIMERS = {
     "es": (
@@ -316,11 +321,36 @@ def answer_question(db: Session, user, question: str, language: str = "es") -> d
             "sources": [],
             "grounded": True,
             "mode": "rechazo_seguro" if lang == "es" else "safe_refusal",
+            "actions": [],
+            "effective_language": lang,
             "disclaimer": DISCLAIMERS[lang],
             "language": lang,
         }
 
     chunks = _retrieve(db, question)
+    gemini_text: str | None = None
+    actions: list[dict[str, Any]] = []
+    if settings.llm_provider == "gemini" and settings.gemini_api_key:
+        gemini_text, actions = query_gemini(question, chunks, context, lang)
+        if not actions and gemini_text is None:
+            actions = detect_local_actions(question)
+    else:
+        actions = detect_local_actions(question)
+
+    if actions:
+        confirmation, effective_lang = build_action_confirmation(actions, lang)
+        return {
+            "answer": gemini_text or confirmation,
+            "sources": [],
+            "grounded": True,
+            "mode": "accion_ui" if effective_lang == "es" else "ui_action",
+            "actions": actions,
+            "effective_language": effective_lang,
+            "disclaimer": DISCLAIMERS[effective_lang],
+            "suggested": SUGGESTIONS[effective_lang],
+            "language": effective_lang,
+        }
+
     platform = _platform_answer(question, context, lang)
     if platform:
         answer = platform
@@ -369,12 +399,14 @@ def answer_question(db: Session, user, question: str, language: str = "es") -> d
             }
             for c in chunks
         ]
-    llm = _llm_answer(question, chunks, context, lang) if chunks else None
+    llm = gemini_text or (_llm_answer(question, chunks, context, lang) if chunks else None)
     return {
         "answer": llm or answer,
         "sources": sources,
-        "grounded": True if (chunks or platform) else False,
+        "grounded": True if (chunks or platform or gemini_text) else False,
         "mode": "llm_con_contexto" if llm else ("extractivo" if lang == "es" else "extractive"),
+        "actions": [],
+        "effective_language": lang,
         "disclaimer": DISCLAIMERS[lang],
         "suggested": SUGGESTIONS[lang],
         "language": lang,

@@ -26,6 +26,7 @@ import { api } from "../lib/api";
 import type { Alert } from "../lib/types";
 import { relativeTime, roleLabel, severityClasses } from "../lib/format";
 import { Badge } from "./ui";
+import ChatWidget from "./ChatWidget";
 import { LanguageToggle, ThemeToggle } from "./Controls";
 
 interface NavItem {
@@ -329,6 +330,7 @@ export default function Layout() {
           {t("layout.footer")}
         </footer>
       </div>
+      {can("assistant", "read") && <ChatWidget />}
     </div>
   );
 }

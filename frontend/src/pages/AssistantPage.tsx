@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BookOpen,
   Bot,
@@ -16,31 +16,9 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useI18n, usePageMessages } from "../i18n/I18nContext";
-import { useSpeechRecognition, useSpeechSynthesis } from "../lib/useVoice";
+import { useAssistantChat } from "../lib/useAssistantChat";
+import { formatActionTag } from "../components/ChatWidget";
 import { Badge, DemoNotice, PageHeader, Spinner } from "../components/ui";
-
-interface Source {
-  title: string;
-  source: string;
-  url: string | null;
-  year: number | null;
-}
-
-interface Answer {
-  answer: string;
-  sources: Source[];
-  grounded: boolean;
-  mode: string;
-  disclaimer: string;
-  language?: string;
-  suggested?: string[];
-}
-
-interface Message {
-  role: "user" | "assistant";
-  content: string;
-  meta?: Answer;
-}
 
 interface DocumentItem {
   id: number;
@@ -142,98 +120,43 @@ const M = {
   },
 };
 
-const TTS_KEY = "cardioai.tts";
-
 export default function AssistantPage() {
   const { lang, speechLocale } = useI18n();
   const tx = usePageMessages(M);
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: tx.initial }]);
-  const [question, setQuestion] = useState("");
-  const [busy, setBusy] = useState(false);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [autoSpeak, setAutoSpeak] = useState(() => {
-    try {
-      return localStorage.getItem(TTS_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
   const scrollRef = useRef<HTMLDivElement>(null);
-  const tts = useSpeechSynthesis();
-
-  const voice = useSpeechRecognition(speechLocale, (text) => {
-    setQuestion("");
-    ask(text, "voice");
+  const {
+    messages,
+    question,
+    setQuestion,
+    busy,
+    suggestions,
+    autoSpeak,
+    setAutoSpeak,
+    tts,
+    voice,
+    ask,
+    toggleMic,
+  } = useAssistantChat({
+    initialGreeting: tx.initial,
+    errorMessage: tx.error,
+    loadSuggestions: true,
   });
-
-  useEffect(() => {
-    if (messages.length === 1) {
-      setMessages([{ role: "assistant", content: tx.initial }]);
-    }
-    // Solo se reinicia el saludo cuando cambia el idioma.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
 
   useEffect(() => {
     api
       .get<DocumentItem[]>("/assistant/documents")
       .then(setDocuments)
       .catch(() => undefined);
-    api
-      .get<{ suggestions: string[] }>(`/assistant/suggestions?lang=${lang}`)
-      .then((data) => setSuggestions(data.suggestions))
-      .catch(() => undefined);
   }, [lang]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(TTS_KEY, autoSpeak ? "1" : "0");
-    } catch {
-      /* almacenamiento no disponible */
-    }
-  }, [autoSpeak]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
-  async function ask(text: string, channel: "text" | "voice" = "text") {
-    const trimmed = text.trim();
-    if (trimmed.length < 3 || busy) return;
-    setMessages((current) => [...current, { role: "user", content: trimmed }]);
-    setQuestion("");
-    setBusy(true);
-    try {
-      const answer = await api.post<Answer>("/assistant/query", {
-        question: trimmed,
-        language: lang,
-        channel,
-      });
-      setMessages((current) => [...current, { role: "assistant", content: answer.answer, meta: answer }]);
-      if (answer.suggested?.length) setSuggestions(answer.suggested);
-      if (autoSpeak && tts.supported) tts.speak(answer.answer, speechLocale);
-    } catch (err) {
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          content: err instanceof Error ? err.message : tx.error,
-        },
-      ]);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const submit = (event: FormEvent) => {
     event.preventDefault();
     ask(question);
-  };
-
-  const toggleMic = () => {
-    if (voice.listening) voice.stop();
-    else voice.start();
   };
 
   return (
@@ -302,6 +225,11 @@ export default function AssistantPage() {
                           {message.meta.grounded ? tx.grounded : tx.notGrounded}
                         </Badge>
                         <Badge tone="neutral">{message.meta.mode}</Badge>
+                        {message.actions?.map((act, aIdx) => (
+                          <Badge key={aIdx} tone="info">
+                            {formatActionTag(act, lang)}
+                          </Badge>
+                        ))}
                         {tts.supported && (
                           <button
                             type="button"
