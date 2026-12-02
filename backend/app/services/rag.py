@@ -4,10 +4,13 @@ Por defecto funciona en modo extractivo: recupera fragmentos de la base
 documental y los cita, sin inventar contenido. Si se configura un proveedor
 LLM, se usa únicamente para redactar sobre el contexto recuperado; el modelo
 predictivo nunca se sustituye por el LLM.
+
+El asistente responde en español o inglés según ``language``. La recuperación
+documental es bilingüe porque el corpus incluye ambos idiomas en sus metadatos,
+aunque los fragmentos se citan en su idioma original.
 """
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from sqlalchemy import func
@@ -15,28 +18,58 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..models import KnowledgeDocument, ModelRun, Patient, Prediction
-from ..security import can
 
-DISCLAIMER = (
-    "Respuesta generada a partir de documentos citados y de las métricas registradas en la plataforma. "
-    "No constituye diagnóstico ni recomendación clínica individual. Verifique siempre la fuente original "
-    "y consulte a un profesional de la salud."
-)
+DISCLAIMERS = {
+    "es": (
+        "Respuesta generada a partir de documentos citados y de las métricas registradas en la plataforma. "
+        "No constituye diagnóstico ni recomendación clínica individual. Verifique siempre la fuente original "
+        "y consulte a un profesional de la salud."
+    ),
+    "en": (
+        "Answer generated from the cited documents and the metrics recorded in the platform. "
+        "It does not constitute a diagnosis or individual clinical recommendation. Always verify the original "
+        "source and consult a health professional."
+    ),
+}
+
+SUGGESTIONS = {
+    "es": [
+        "¿Qué rendimiento tiene el modelo activo?",
+        "¿Cómo se definen los niveles bajo, moderado y alto?",
+        "¿Qué limitaciones tiene el dataset de demostración?",
+        "¿Qué factores de riesgo cardiovascular menciona la OMS?",
+        "¿Qué es SHAP y cómo se usa aquí?",
+        "¿Qué recomienda TRIPOD+AI para reportar modelos?",
+    ],
+    "en": [
+        "What is the performance of the active model?",
+        "How are the low, moderate and high risk levels defined?",
+        "What are the limitations of the demonstration dataset?",
+        "Which cardiovascular risk factors does WHO mention?",
+        "What is SHAP and how is it used here?",
+        "What does TRIPOD+AI recommend for reporting models?",
+    ],
+}
 
 STOPWORDS = {
     "para", "como", "sobre", "entre", "desde", "hasta", "cuando", "donde", "porque", "también",
     "puede", "pueden", "debe", "deben", "cual", "cuales", "que", "los", "las", "del", "una",
     "unos", "unas", "con", "por", "sus", "este", "esta", "estos", "estas", "más", "mas", "sin",
     "the", "and", "for", "with", "from", "that", "this", "are", "was", "were", "his", "her",
+    "what", "which", "does", "how", "you", "your", "about", "there", "their", "have", "has",
 }
 
 
 def _tokens(text: str) -> list[str]:
+    import re
+
     words = re.findall(r"[a-záéíóúüñ0-9]+", text.lower())
     return [w for w in words if len(w) > 2 and w not in STOPWORDS]
 
 
 def _split_sentences(text: str) -> list[str]:
+    import re
+
     parts = re.split(r"(?<=[.!?])\s+", text.replace("\n", " "))
     return [p.strip() for p in parts if len(p.strip()) > 40]
 
@@ -125,10 +158,21 @@ def _retrieve(db: Session, question: str, limit: int = 3) -> list[dict[str, Any]
     return results
 
 
-def _platform_answer(question: str, context: dict[str, Any]) -> str | None:
+def _platform_answer(question: str, context: dict[str, Any], lang: str) -> str | None:
     q = question.lower()
-    if any(term in q for term in ["auc", "rendimiento", "métrica", "metrica", "desempeño", "modelo"]):
+    english = lang == "en"
+
+    performance_terms = [
+        "auc", "rendimiento", "métrica", "metrica", "desempeño", "modelo",
+        "performance", "metric", "model",
+    ]
+    if any(term in q for term in performance_terms):
         if not context["active"]:
+            if english:
+                return (
+                    f"There is no active model. There are {context['models_ready']} trained models. "
+                    "You can start training from the Models module."
+                )
             return (
                 f"No hay un modelo activo. Hay {context['models_ready']} modelos entrenados. "
                 "Puede iniciar el entrenamiento desde el módulo Modelos."
@@ -137,6 +181,18 @@ def _platform_answer(question: str, context: dict[str, Any]) -> str | None:
         comparison = "; ".join(
             f"{m['name']}: AUC {m['auc']}" for m in context["models"] if m["auc"] is not None
         )
+        if english:
+            origin = (
+                "It is a model trained with synthetic demonstration data."
+                if active["demo"]
+                else "It is a model trained with an observed public cohort."
+            )
+            return (
+                f"The active model is {active['name']} ({active['algorithm']}), with holdout AUC-ROC "
+                f"{active['auc']} and F1 {active['f1']} on the held-out set. Horizon: {active['horizon']} years. "
+                f"{origin} Model comparison for ready models: {comparison or 'no metrics available'}. "
+                f"There are {context['models_ready']} trained models in total."
+            )
         return (
             f"El modelo activo es {active['name']} ({active['algorithm']}), con AUC-ROC en el "
             f"holdout de prueba {active['auc']} y F1 {active['f1']} en el conjunto retenido. Horizonte: "
@@ -144,7 +200,20 @@ def _platform_answer(question: str, context: dict[str, Any]) -> str | None:
             f"Comparación de modelos listos: {comparison or 'sin métricas disponibles'}. "
             f"Hay {context['models_ready']} modelos entrenados en total."
         )
-    if any(term in q for term in ["predicción", "prediccion", "riesgo", "estratificación", "estratificacion"]):
+
+    risk_terms = [
+        "predicción", "prediccion", "riesgo", "estratificación", "estratificacion",
+        "prediction", "risk", "stratification",
+    ]
+    if any(term in q for term in risk_terms):
+        if english:
+            return (
+                f"The platform records {context['predictions']} predictions, of which "
+                f"{context['high_risk']} were classified as high risk using the demonstration thresholds "
+                f"(low < {settings.risk_low_max:.0%}; high ≥ {settings.risk_high_min:.0%}). "
+                "The level is assigned from the active model probability and must be interpreted as a "
+                "research result. It is not a diagnosis."
+            )
         return (
             f"La plataforma registra {context['predictions']} predicciones, de las cuales "
             f"{context['high_risk']} fueron clasificadas como riesgo alto con los umbrales de demostración "
@@ -152,7 +221,16 @@ def _platform_answer(question: str, context: dict[str, Any]) -> str | None:
             f"El nivel se asigna a partir de la probabilidad del modelo activo y debe interpretarse como "
             "resultado de investigación. No es un diagnóstico."
         )
-    if any(term in q for term in ["paciente", "registro", "cohorte", "datos"]):
+
+    data_terms = ["paciente", "registro", "cohorte", "datos", "patient", "record", "cohort", "data"]
+    if any(term in q for term in data_terms):
+        if english:
+            return (
+                f"The database contains {context['patients']} active patient records and "
+                f"{context['predictions']} predictions. The synthetic demonstration dataset is labelled "
+                "as such; the observed public dataset is registered with its provenance, licence and "
+                "SHA-256 fingerprint. Neither should be presented as clinical evidence of benefit."
+            )
         return (
             f"La base contiene {context['patients']} registros de pacientes activos y "
             f"{context['predictions']} predicciones. El dataset sintético de demostración está "
@@ -163,7 +241,7 @@ def _platform_answer(question: str, context: dict[str, Any]) -> str | None:
     return None
 
 
-def _llm_answer(question: str, chunks: list[dict[str, Any]], context: dict[str, Any]) -> str | None:
+def _llm_answer(question: str, chunks: list[dict[str, Any]], context: dict[str, Any], lang: str) -> str | None:
     if settings.llm_provider != "openai" or not settings.openai_api_key:
         return None
     try:
@@ -172,17 +250,25 @@ def _llm_answer(question: str, chunks: list[dict[str, Any]], context: dict[str, 
         context_text = "\n\n".join(
             f"[{i + 1}] {c['title']} ({c['source']}): {c['text']}" for i, c in enumerate(chunks)
         )
-        system = (
-            "Eres un asistente de investigación en salud pública. Responde SOLO con la información del "
-            "contexto. No inventes cifras, no diagnostiques, no recomiendes tratamientos ni medicamentos. "
-            "Cita las fuentes como [1], [2]. Si el contexto no responde, dilo explícitamente. "
-            "Máximo 180 palabras."
-        )
+        if lang == "en":
+            system = (
+                "You are a public-health research assistant. Answer ONLY with information from the "
+                "context. Do not invent figures, do not diagnose, do not recommend treatments or "
+                "medications. Cite sources as [1], [2]. If the context does not answer, say so explicitly. "
+                "Maximum 180 words. Answer in English."
+            )
+        else:
+            system = (
+                "Eres un asistente de investigación en salud pública. Responde SOLO con la información del "
+                "contexto. No inventes cifras, no diagnostiques, no recomiendes tratamientos ni medicamentos. "
+                "Cita las fuentes como [1], [2]. Si el contexto no responde, dilo explícitamente. "
+                "Máximo 180 palabras. Responde en español."
+            )
         payload = {
             "model": settings.openai_model,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": f"Contexto:\n{context_text}\n\nPregunta: {question}"},
+                {"role": "user", "content": f"Contexto / Context:\n{context_text}\n\nPregunta / Question: {question}"},
             ],
             "temperature": 0.1,
         }
@@ -198,35 +284,54 @@ def _llm_answer(question: str, chunks: list[dict[str, Any]], context: dict[str, 
         return None
 
 
-def answer_question(db: Session, user, question: str) -> dict[str, Any]:
+def answer_question(db: Session, user, question: str, language: str = "es") -> dict[str, Any]:
+    lang = "en" if str(language).lower().startswith("en") else "es"
     question = question.strip()
     if len(question) < 3:
-        raise ValueError("La pregunta es demasiado corta.")
+        raise ValueError("La pregunta es demasiado corta." if lang == "es" else "The question is too short.")
     if len(question) > 800:
-        raise ValueError("La pregunta supera el límite de 800 caracteres.")
+        raise ValueError(
+            "La pregunta supera el límite de 800 caracteres."
+            if lang == "es"
+            else "The question exceeds the 800-character limit."
+        )
     context = _system_context(db)
-    clinical_terms = ["medicamento", "tratamiento", "dosis", "receta", "diagnóstico", "diagnostico", "debo tomar"]
+    clinical_terms = [
+        "medicamento", "tratamiento", "dosis", "receta", "diagnóstico", "diagnostico", "debo tomar",
+        "medication", "treatment", "dose", "dosage", "prescription", "diagnosis", "should i take",
+    ]
     if any(term in question.lower() for term in clinical_terms):
+        answer = (
+            "No puedo emitir recomendaciones clínicas individuales ni indicar tratamientos o dosis. "
+            "La plataforma estima riesgo a partir de un modelo estadístico y sus resultados requieren "
+            "interpretación por un profesional de la salud. Consulte las guías citadas y a su equipo clínico."
+            if lang == "es"
+            else
+            "I cannot provide individual clinical recommendations or indicate treatments or doses. "
+            "The platform estimates risk from a statistical model and its results require interpretation "
+            "by a health professional. Consult the cited guidelines and your clinical team."
+        )
         return {
-            "answer": (
-                "No puedo emitir recomendaciones clínicas individuales ni indicar tratamientos o dosis. "
-                "La plataforma estima riesgo a partir de un modelo estadístico y sus resultados requieren "
-                "interpretación por un profesional de la salud. Consulte las guías citadas y a su equipo clínico."
-            ),
+            "answer": answer,
             "sources": [],
             "grounded": True,
-            "mode": "rechazo_seguro",
-            "disclaimer": DISCLAIMER,
+            "mode": "rechazo_seguro" if lang == "es" else "safe_refusal",
+            "disclaimer": DISCLAIMERS[lang],
+            "language": lang,
         }
 
     chunks = _retrieve(db, question)
-    platform = _platform_answer(question, context)
+    platform = _platform_answer(question, context, lang)
     if platform:
         answer = platform
         sources = [
             {
-                "title": "Base de datos CARDIOAI (métricas y conteos registrados)",
-                "source": "Plataforma CARDIOAI",
+                "title": (
+                    "Base de datos CARDIOAI (métricas y conteos registrados)"
+                    if lang == "es"
+                    else "CARDIOAI database (recorded metrics and counts)"
+                ),
+                "source": "Plataforma CARDIOAI" if lang == "es" else "CARDIOAI platform",
                 "url": None,
                 "year": None,
             }
@@ -242,13 +347,18 @@ def answer_question(db: Session, user, question: str) -> dict[str, Any]:
         )
     else:
         if chunks:
-            answer = "Según la base documental: " + " ".join(
+            prefix = "Según la base documental: " if lang == "es" else "According to the documentary base: "
+            answer = prefix + " ".join(
                 f"{c['text']} [{i + 1}]" for i, c in enumerate(chunks)
             )
         else:
             answer = (
                 "No encontré evidencia suficiente en la base documental para responder esa pregunta. "
                 "Puede reformularla o consultar las fuentes incluidas en el módulo de documentación."
+                if lang == "es"
+                else
+                "I did not find enough evidence in the documentary base to answer that question. "
+                "You can rephrase it or review the sources included in the documentation module."
             )
         sources = [
             {
@@ -259,17 +369,13 @@ def answer_question(db: Session, user, question: str) -> dict[str, Any]:
             }
             for c in chunks
         ]
-    llm = _llm_answer(question, chunks, context) if chunks else None
+    llm = _llm_answer(question, chunks, context, lang) if chunks else None
     return {
         "answer": llm or answer,
         "sources": sources,
         "grounded": True if (chunks or platform) else False,
-        "mode": "llm_con_contexto" if llm else "extractivo",
-        "disclaimer": DISCLAIMER,
-        "suggested": [
-            "¿Qué rendimiento tiene el modelo activo?",
-            "¿Cómo se definen los niveles de riesgo?",
-            "¿Qué limitaciones tiene el dataset de demostración?",
-            "¿Qué dice la OMS sobre los factores de riesgo cardiovascular?",
-        ],
+        "mode": "llm_con_contexto" if llm else ("extractivo" if lang == "es" else "extractive"),
+        "disclaimer": DISCLAIMERS[lang],
+        "suggested": SUGGESTIONS[lang],
+        "language": lang,
     }

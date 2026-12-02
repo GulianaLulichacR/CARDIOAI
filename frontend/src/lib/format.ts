@@ -1,6 +1,12 @@
+let formatLocale = "es-CO";
+
+export function setFormatLocale(lang: "es" | "en") {
+  formatLocale = lang === "en" ? "en-US" : "es-CO";
+}
+
 export function formatNumber(value: number | null | undefined, digits = 0): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
-  return new Intl.NumberFormat("es-CO", {
+  return new Intl.NumberFormat(formatLocale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
@@ -15,7 +21,7 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(formatLocale, {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -26,7 +32,7 @@ export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("es-CO", {
+  return new Intl.DateTimeFormat(formatLocale, {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -40,20 +46,53 @@ export function relativeTime(value: string | null | undefined): string {
   const date = new Date(value).getTime();
   const diff = Date.now() - date;
   const minutes = Math.round(diff / 60000);
-  if (minutes < 1) return "ahora";
-  if (minutes < 60) return `hace ${minutes} min`;
+  const english = formatLocale.startsWith("en");
+  if (minutes < 1) return english ? "now" : "ahora";
+  if (minutes < 60) return english ? `${minutes} min ago` : `hace ${minutes} min`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `hace ${hours} h`;
+  if (hours < 24) return english ? `${hours} h ago` : `hace ${hours} h`;
   const days = Math.round(hours / 24);
-  if (days < 30) return `hace ${days} d`;
+  if (days < 30) return english ? `${days} d ago` : `hace ${days} d`;
   return formatDate(value);
 }
 
-export const RISK_LABEL: Record<string, string> = {
-  bajo: "Bajo",
-  moderado: "Moderado",
-  alto: "Alto",
+const RISK_LABELS: Record<"es" | "en", Record<string, string>> = {
+  es: { bajo: "Bajo", moderado: "Moderado", alto: "Alto" },
+  en: { bajo: "Low", moderado: "Moderate", alto: "High" },
 };
+
+const ROLE_LABELS: Record<"es" | "en", Record<string, string>> = {
+  es: {
+    superadmin: "Superadministrador",
+    admin: "Administrador",
+    investigador: "Investigador",
+    profesional_salud: "Profesional de salud",
+    analista_datos: "Analista de datos",
+    auditor: "Auditor",
+  },
+  en: {
+    superadmin: "Super administrator",
+    admin: "Administrator",
+    investigador: "Researcher",
+    profesional_salud: "Health professional",
+    analista_datos: "Data analyst",
+    auditor: "Auditor",
+  },
+};
+
+/** Etiqueta localizada del rol. */
+export function roleLabel(role: string, fallback?: string): string {
+  const dict = formatLocale.startsWith("en") ? ROLE_LABELS.en : ROLE_LABELS.es;
+  return dict[role] ?? fallback ?? role;
+}
+
+/** Etiqueta localizada del nivel de riesgo. */
+export function riskLabel(level: string): string {
+  const dict = formatLocale.startsWith("en") ? RISK_LABELS.en : RISK_LABELS.es;
+  return dict[level] ?? level;
+}
+
+export const RISK_LABEL: Record<string, string> = RISK_LABELS.es;
 
 export const ALGORITHM_LABEL: Record<string, string> = {
   random_forest: "Random Forest",

@@ -1,8 +1,9 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+﻿import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import Layout from "./components/Layout";
 import { useAuth } from "./context/AuthContext";
+import { useI18n } from "./i18n/I18nContext";
 import { Spinner } from "./components/ui";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -18,11 +19,12 @@ import AssistantPage from "./pages/AssistantPage";
 import DocsPage from "./pages/DocsPage";
 
 function FullScreenLoader() {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50">
       <div className="flex flex-col items-center gap-3 text-sm text-slate-500">
         <Spinner className="h-8 w-8" />
-        <p>Verificando sesión…</p>
+        <p>{t("common.loading")}</p>
       </div>
     </div>
   );
@@ -37,16 +39,14 @@ function Protected({ children }: { children: ReactNode }) {
 }
 
 function Forbidden() {
+  const { t } = useI18n();
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-3 py-20 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
         <ShieldAlert className="h-7 w-7" />
       </span>
-      <h1 className="text-xl font-bold text-navy-900">Acceso restringido</h1>
-      <p className="text-sm text-slate-500">
-        Su rol no tiene permisos para este módulo. Si necesita acceso, solicítelo a un administrador de la
-        plataforma.
-      </p>
+      <h1 className="text-xl font-bold text-ink">{t("forbidden.title")}</h1>
+      <p className="text-sm text-slate-500">{t("forbidden.message")}</p>
     </div>
   );
 }

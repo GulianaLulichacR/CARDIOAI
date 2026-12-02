@@ -2,25 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   Tokens de color. La escala `slate` se invierte en modo oscuro para que
+   utilidades existentes (bg-slate-50, text-slate-500, border-slate-200…)
+   se adapten automáticamente sin duplicar clases `dark:` en cada pantalla.
+   --------------------------------------------------------------------------- */
+:root {
+  --ink: 11 37 69;
+  --surface: 255 255 255;
+  --surface-muted: 248 250 252;
+
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+
+  color-scheme: light;
+}
+
+html.dark {
+  --ink: 232 238 247;
+  --surface: 17 26 39;
+  --surface-muted: 15 24 37;
+
+  --slate-50: 11 18 32;
+  --slate-100: 22 32 46;
+  --slate-200: 34 48 68;
+  --slate-300: 46 63 87;
+  --slate-400: 125 141 163;
+  --slate-500: 148 163 184;
+  --slate-600: 182 194 209;
+  --slate-700: 211 220 232;
+  --slate-800: 230 237 246;
+  --slate-900: 241 245 249;
+  --slate-950: 248 250 252;
+
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-slate-50 text-navy-900 antialiased;
+    @apply bg-slate-50 text-ink antialiased;
     font-feature-settings: "cv02", "cv03", "cv04";
   }
   ::selection {
     @apply bg-accent-200 text-navy-900;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-accent-500/50 ring-offset-2;
+    @apply outline-none ring-2 ring-accent-500/50 ring-offset-2 ring-offset-slate-50;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-slate-200/80 bg-white shadow-card;
+    @apply rounded-xl border border-slate-200/80 bg-surface shadow-card;
   }
   .card-header {
     @apply flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-4;
@@ -29,7 +74,7 @@
     @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500;
   }
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-navy-900 shadow-sm transition placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/25 disabled:cursor-not-allowed disabled:bg-slate-100;
+    @apply w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/25 disabled:cursor-not-allowed disabled:bg-slate-100;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
@@ -41,10 +86,10 @@
     @apply btn bg-accent-600 text-white shadow-sm hover:bg-accent-700;
   }
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+    @apply btn border border-slate-200 bg-surface text-slate-700 hover:border-slate-300 hover:bg-slate-50;
   }
   .btn-danger {
-    @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+    @apply btn border border-red-200 bg-surface text-red-700 hover:bg-red-50;
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset;
@@ -74,6 +119,10 @@
   background: #e8eef6;
 }
 
+html.dark .leaflet-container {
+  background: #0b1220;
+}
+
 .leaflet-control-attribution {
   font-size: 9px !important;
 }
@@ -82,6 +131,48 @@
   border-radius: 8px !important;
   border: 1px solid #dbe4ef !important;
   box-shadow: 0 10px 30px -12px rgba(11, 37, 69, 0.35) !important;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #111a27 !important;
+  border-color: #223044 !important;
+  color: #e8eef7 !important;
+}
+
+html.dark .recharts-cartesian-axis-tick text,
+html.dark .recharts-legend-item-text {
+  fill: #a9b7c7 !important;
+  color: #a9b7c7 !important;
+}
+
+html.dark .recharts-cartesian-grid line {
+  stroke: #223044 !important;
+}
+
+/* Avisos de color: se atenúan en modo oscuro para no deslumbrar. */
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80 {
+  background-color: rgba(120, 74, 12, 0.28) !important;
+}
+html.dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.32) !important;
+}
+html.dark .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.3) !important;
+}
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/40 {
+  background-color: rgba(12, 74, 110, 0.3) !important;
+}
+html.dark .bg-accent-50 {
+  background-color: rgba(30, 79, 174, 0.28) !important;
+}
+html.dark .bg-navy-50 {
+  background-color: rgba(41, 65, 96, 0.45) !important;
+}
+html.dark .text-navy-700,
+html.dark .text-navy-800 {
+  color: #c4d5e9 !important;
 }
 
 @media print {

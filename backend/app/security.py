@@ -6,7 +6,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import bcrypt
-import jwt
+try:
+    import jwt
+    InvalidTokenError = jwt.InvalidTokenError
+    ExpiredSignatureError = jwt.ExpiredSignatureError
+except ImportError:
+    from jose import jwt
+    from jose.exceptions import ExpiredSignatureError, JWTError as InvalidTokenError
 
 from .config import settings
 
@@ -106,9 +112,9 @@ def decode_token(token: str, expected_type: str = "access") -> dict[str, Any]:
             algorithms=[settings.jwt_algorithm],
             issuer=settings.app_name,
         )
-    except jwt.ExpiredSignatureError as exc:
+    except ExpiredSignatureError as exc:
         raise ValueError("Sesión expirada.") from exc
-    except jwt.InvalidTokenError as exc:
+    except InvalidTokenError as exc:
         raise ValueError("Token inválido.") from exc
     if payload.get("type") != expected_type:
         raise ValueError("Tipo de token incorrecto.")

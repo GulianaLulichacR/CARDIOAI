@@ -9,6 +9,21 @@
       content="CARDIOAI · Plataforma de investigación para la predicción explicable de riesgo cardiovascular."
     />
     <title>CARDIOAI · Riesgo cardiovascular explicable</title>
+    <script>
+      // Aplica el tema guardado antes del primer render para evitar destellos.
+      (function () {
+        try {
+          var stored = localStorage.getItem("cardioai.theme");
+          var dark =
+            stored === "dark" ||
+            (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        } catch (e) {
+          /* sin acceso a localStorage */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

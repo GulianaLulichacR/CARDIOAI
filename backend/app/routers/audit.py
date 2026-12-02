@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import io
 from datetime import datetime, timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
@@ -28,6 +29,18 @@ class NavigationEvent(BaseModel):
     module: str = Field(min_length=2, max_length=60)
     direction: str = Field(pattern="^(entrada|salida)$")
     route: str | None = Field(default=None, max_length=200)
+
+
+class UiEvent(BaseModel):
+    event: Literal["theme_change", "language_change", "voice_query"]
+    value: str = Field(default="", max_length=60)
+
+
+_UI_ACTIONS = {
+    "theme_change": ("cambio_tema", "Preferencia de tema actualizada"),
+    "language_change": ("cambio_idioma", "Preferencia de idioma actualizada"),
+    "voice_query": ("consulta_voz", "Consulta enviada por voz"),
+}
 
 
 def _query(
@@ -129,12 +142,50 @@ def audit_stats(
         .limit(12)
         .all()
     )
+    by_user = (
+        db.query(AuditLog.user_email, func.count(AuditLog.id))
+        .filter(AuditLog.created_at >= start)
+        .group_by(AuditLog.user_email)
+        .order_by(func.count(AuditLog.id).desc())
+        .limit(8)
+        .all()
+    )
+    by_day = (
+        db.query(func.date(AuditLog.created_at), func.count(AuditLog.id))
+        .filter(AuditLog.created_at >= start)
+        .group_by(func.date(AuditLog.created_at))
+        .order_by(func.date(AuditLog.created_at))
+        .all()
+    )
+    unique_users = (
+        db.query(func.count(func.distinct(AuditLog.user_email)))
+        .filter(AuditLog.created_at >= start)
+        .scalar()
+        or 0
+    )
+    sessions = (
+        db.query(func.count(func.distinct(AuditLog.session_id)))
+        .filter(AuditLog.created_at >= start, AuditLog.session_id.isnot(None))
+        .scalar()
+        or 0
+    )
+    voice_queries = (
+        db.query(func.count(AuditLog.id))
+        .filter(AuditLog.created_at >= start, AuditLog.action == "consulta_voz")
+        .scalar()
+        or 0
+    )
     return {
         "days": days,
         "total": sum(v for _, v in by_module),
+        "unique_users": unique_users,
+        "sessions": sessions,
+        "voice_queries": voice_queries,
         "by_module": [{"module": m, "count": c} for m, c in by_module],
         "by_result": [{"result": r, "count": c} for r, c in by_result],
         "by_action": [{"action": a, "count": c} for a, c in by_action],
+        "by_user": [{"user": u, "count": c} for u, c in by_user],
+        "by_day": [{"date": str(d), "count": c} for d, c in by_day],
     }
 
 
@@ -176,3 +227,26 @@ def navigation(
     log_navigation(db, user, event.module, event.direction, event.route, request)
     db.commit()
     return {"ok": True}
+
+
+@router.post("/ui-event")
+def ui_event(
+    event: UiEvent,
+    request: Request,
+    user: User = Depends(require_permission("dashboard", "read")),
+    db: Session = Depends(get_db),
+):
+    action, detail = _UI_ACTIONS[event.event]
+    log_action(
+        db,
+        user=user,
+        action=action,
+        module="audit",
+        entity="preferencia" if event.event != "voice_query" else "consulta",
+        result="success",
+        detail=f"{detail}: {event.value}" if event.value else detail,
+        request=request,
+    )
+    db.commit()
+    return {"ok": True}
+

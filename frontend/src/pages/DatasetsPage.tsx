@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+﻿import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Database,
@@ -11,6 +11,7 @@ import {
 import { api, downloadFile } from "../lib/api";
 import type { Dataset } from "../lib/types";
 import { formatDate, formatNumber } from "../lib/format";
+import { usePageMessages, useI18n } from "../i18n/I18nContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -39,7 +40,194 @@ interface Variable {
   unique: number;
 }
 
+const M = {
+  es: {
+    eyebrow: "Datos",
+    title: "Datasets y calidad",
+    description:
+      "Registro, validación y trazabilidad de las fuentes de datos. Cada carga calcula checksum, valores faltantes, duplicados y perfil de variables.",
+    uploadDataset: "Cargar dataset",
+    demoNoticeBefore: "El dataset base es una cohorte ",
+    demoNoticeStrong: "sintética",
+    demoNoticeAfter:
+      " de 1.200 registros con semilla fija. No proviene de historias clínicas ni de encuestas reales.",
+    loadingDatasets: "Cargando datasets…",
+    emptyTitle: "Sin datasets registrados",
+    emptyMessage:
+      "Cargue un archivo CSV/XLSX con el esquema requerido o genere la cohorte sintética de demostración.",
+    generateDemo: "Generar dataset demo",
+    errorLoad: "No se pudieron cargar los datasets.",
+    synthetic: "Sintético",
+    noDescription: "Sin descripción.",
+    rows: "Filas",
+    columns: "Columnas",
+    missing: "Faltantes",
+    duplicates: "Duplicados",
+    explore: "Explorar",
+    downloadCsv: "Descargar CSV",
+    expectedSchema: "Esquema esperado para cargas",
+    expectedSchemaDesc:
+      "Se requieren variables clínicas, conductuales, ambientales y el desenlace de seguimiento. Consulte el diccionario completo en Documentación.",
+    ensureDemo: "Asegurar dataset demo",
+    schemaFields: [
+      "age, sex, region",
+      "bmi, systolic_bp, diastolic_bp",
+      "cholesterol_total, hdl, glucose",
+      "smoking, physical_activity_min",
+      "diabetes, hypertension, family_history",
+      "pm25, green_space, stress_level",
+      "event, followup_years",
+      "cohort_year (opcional)",
+    ],
+    dataset: "Dataset",
+    rowsLower: "filas",
+    columnsLower: "columnas",
+    close: "Cerrar",
+    tabDictionary: "Diccionario",
+    tabQuality: "Calidad",
+    tabPreview: "Vista previa",
+    loadingInfo: "Cargando información…",
+    colVariable: "Variable",
+    colType: "Tipo",
+    colMissing: "Faltantes",
+    colRange: "Rango",
+    colMean: "Media",
+    colUnique: "Únicos",
+    outcomeDistribution: "Distribución del desenlace",
+    prevalenceObserved: "Prevalencia observada:",
+    prevalenceDetail:
+      "({pos} eventos / {neg} sin evento). Los eventos tardíos y las censuras se tratan en el motor de supervivencia.",
+    colVariableMissing: "Variable con faltantes",
+    colCount: "Cantidad",
+    colPercentage: "Porcentaje",
+    checksumLabel: "Checksum SHA-256:",
+    previewTruncated: "Se muestran 14 de {n} columnas. Descargue el CSV para el detalle completo.",
+    uploadTitle: "Cargar dataset",
+    uploadDescription:
+      "Formatos admitidos: CSV (UTF-8/Latin-1) y XLSX, hasta 60 MB y mínimo 50 registros.",
+    cancel: "Cancelar",
+    validating: "Validando…",
+    uploadValidate: "Cargar y validar",
+    selectFile: "Seleccione un archivo CSV o XLSX",
+    schemaValidated: "El esquema se valida antes de guardar.",
+    nameLabel: "Nombre del dataset",
+    sourceLabel: "Fuente",
+    licenseLabel: "Licencia",
+    isDemoLabel: "¿Es de demostración?",
+    no: "No",
+    yesSynthetic: "Sí (sintético)",
+    descriptionLabel: "Descripción",
+    descriptionHint: "Documente procedencia, periodo y cualquier limitación conocida.",
+    privacyNote:
+      "No cargue datos personales identificables. Use seudónimos y conserve la llave de reidentificación fuera de la plataforma.",
+    defaultSource: "Carga manual",
+    defaultLicense: "No especificada",
+    notifyDemoReady: "Dataset de demostración disponible.",
+    notifyDemoError: "No se pudo crear el dataset demo.",
+    notifySelectFile: "Seleccione un archivo CSV o XLSX.",
+    notifyUploaded: "Dataset cargado y validado.",
+    notifyUploadError: "No se pudo cargar el dataset.",
+    notifyDetailError: "No se pudo cargar el detalle.",
+  },
+  en: {
+    eyebrow: "Data",
+    title: "Datasets and quality",
+    description:
+      "Registration, validation and traceability of data sources. Each upload computes a checksum, missing values, duplicates and variable profile.",
+    uploadDataset: "Upload dataset",
+    demoNoticeBefore: "The base dataset is a ",
+    demoNoticeStrong: "synthetic",
+    demoNoticeAfter:
+      " cohort of 1,200 records with a fixed seed. It does not come from medical records or real surveys.",
+    loadingDatasets: "Loading datasets…",
+    emptyTitle: "No datasets registered",
+    emptyMessage:
+      "Upload a CSV/XLSX file with the required schema or generate the synthetic demonstration cohort.",
+    generateDemo: "Generate demo dataset",
+    errorLoad: "Datasets could not be loaded.",
+    synthetic: "Synthetic",
+    noDescription: "No description.",
+    rows: "Rows",
+    columns: "Columns",
+    missing: "Missing",
+    duplicates: "Duplicates",
+    explore: "Explore",
+    downloadCsv: "Download CSV",
+    expectedSchema: "Expected schema for uploads",
+    expectedSchemaDesc:
+      "Clinical, behavioral, environmental and follow-up outcome variables are required. See the full dictionary in Documentation.",
+    ensureDemo: "Ensure demo dataset",
+    schemaFields: [
+      "age, sex, region",
+      "bmi, systolic_bp, diastolic_bp",
+      "cholesterol_total, hdl, glucose",
+      "smoking, physical_activity_min",
+      "diabetes, hypertension, family_history",
+      "pm25, green_space, stress_level",
+      "event, followup_years",
+      "cohort_year (optional)",
+    ],
+    dataset: "Dataset",
+    rowsLower: "rows",
+    columnsLower: "columns",
+    close: "Close",
+    tabDictionary: "Dictionary",
+    tabQuality: "Quality",
+    tabPreview: "Preview",
+    loadingInfo: "Loading information…",
+    colVariable: "Variable",
+    colType: "Type",
+    colMissing: "Missing",
+    colRange: "Range",
+    colMean: "Mean",
+    colUnique: "Unique",
+    outcomeDistribution: "Outcome distribution",
+    prevalenceObserved: "Observed prevalence:",
+    prevalenceDetail:
+      "({pos} events / {neg} without event). Late events and censoring are handled by the survival engine.",
+    colVariableMissing: "Variable with missing values",
+    colCount: "Count",
+    colPercentage: "Percentage",
+    checksumLabel: "SHA-256 checksum:",
+    previewTruncated: "Showing 14 of {n} columns. Download the CSV for full detail.",
+    uploadTitle: "Upload dataset",
+    uploadDescription:
+      "Supported formats: CSV (UTF-8/Latin-1) and XLSX, up to 60 MB and at least 50 records.",
+    cancel: "Cancel",
+    validating: "Validating…",
+    uploadValidate: "Upload and validate",
+    selectFile: "Select a CSV or XLSX file",
+    schemaValidated: "The schema is validated before saving.",
+    nameLabel: "Dataset name",
+    sourceLabel: "Source",
+    licenseLabel: "License",
+    isDemoLabel: "Is it a demo dataset?",
+    no: "No",
+    yesSynthetic: "Yes (synthetic)",
+    descriptionLabel: "Description",
+    descriptionHint: "Document provenance, period and any known limitation.",
+    privacyNote:
+      "Do not upload personally identifiable data. Use pseudonyms and keep the re-identification key outside the platform.",
+    defaultSource: "Manual upload",
+    defaultLicense: "Unspecified",
+    notifyDemoReady: "Demo dataset available.",
+    notifyDemoError: "The demo dataset could not be created.",
+    notifySelectFile: "Select a CSV or XLSX file.",
+    notifyUploaded: "Dataset uploaded and validated.",
+    notifyUploadError: "The dataset could not be uploaded.",
+    notifyDetailError: "Details could not be loaded.",
+  },
+};
+
+const STATUS_LABELS: Record<string, { es: string; en: string }> = {
+  ready: { es: "Listo", en: "Ready" },
+  processing: { es: "Procesando", en: "Processing" },
+  error: { es: "Error", en: "Error" },
+};
+
 export default function DatasetsPage() {
+  const tx = usePageMessages(M);
+  const { lang } = useI18n();
   const { can } = useAuth();
   const { notify } = useToast();
   const [datasets, setDatasets] = useState<Dataset[]>([]);
@@ -55,11 +243,13 @@ export default function DatasetsPage() {
   const [file, setFile] = useState<File | null>(null);
   const [meta, setMeta] = useState({
     name: "",
-    source: "Carga manual",
-    license: "No especificada",
+    source: tx.defaultSource,
+    license: tx.defaultLicense,
     description: "",
     is_demo: false,
   });
+
+  const statusLabel = (value: string) => STATUS_LABELS[value]?.[lang] ?? value;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -67,11 +257,11 @@ export default function DatasetsPage() {
     try {
       setDatasets(await api.get<Dataset[]>("/datasets"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudieron cargar los datasets.");
+      setError(err instanceof Error ? err.message : tx.errorLoad);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tx.errorLoad]);
 
   useEffect(() => {
     load();
@@ -94,7 +284,7 @@ export default function DatasetsPage() {
         setDetail(full);
       }
     } catch (err) {
-      notify(err instanceof Error ? err.message : "No se pudo cargar el detalle.", "error");
+      notify(err instanceof Error ? err.message : tx.notifyDetailError, "error");
     } finally {
       setDetailLoading(false);
     }
@@ -116,17 +306,17 @@ export default function DatasetsPage() {
   const ensureDemo = async () => {
     try {
       await api.post("/datasets/demo");
-      notify("Dataset de demostración disponible.", "success");
+      notify(tx.notifyDemoReady, "success");
       load();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "No se pudo crear el dataset demo.", "error");
+      notify(err instanceof Error ? err.message : tx.notifyDemoError, "error");
     }
   };
 
   const upload = async (event: FormEvent) => {
     event.preventDefault();
     if (!file) {
-      notify("Seleccione un archivo CSV o XLSX.", "error");
+      notify(tx.notifySelectFile, "error");
       return;
     }
     setUploading(true);
@@ -139,13 +329,19 @@ export default function DatasetsPage() {
       body.append("description", meta.description);
       body.append("is_demo", String(meta.is_demo));
       await api.post("/datasets/upload", body);
-      notify("Dataset cargado y validado.", "success");
+      notify(tx.notifyUploaded, "success");
       setUploadOpen(false);
       setFile(null);
-      setMeta({ name: "", source: "Carga manual", license: "No especificada", description: "", is_demo: false });
+      setMeta({
+        name: "",
+        source: tx.defaultSource,
+        license: tx.defaultLicense,
+        description: "",
+        is_demo: false,
+      });
       load();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "No se pudo cargar el dataset.", "error");
+      notify(err instanceof Error ? err.message : tx.notifyUploadError, "error");
     } finally {
       setUploading(false);
     }
@@ -156,36 +352,37 @@ export default function DatasetsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="Datos"
-        title="Datasets y calidad"
-        description="Registro, validación y trazabilidad de las fuentes de datos. Cada carga calcula checksum, valores faltantes, duplicados y perfil de variables."
+        eyebrow={tx.eyebrow}
+        title={tx.title}
+        description={tx.description}
         actions={
           can("datasets", "write") ? (
             <button className="btn-accent" onClick={() => setUploadOpen(true)}>
               <UploadCloud className="h-4 w-4" />
-              Cargar dataset
+              {tx.uploadDataset}
             </button>
           ) : undefined
         }
       />
 
       <DemoNotice>
-        El dataset base es una cohorte <strong>sintética</strong> de 1.200 registros con semilla fija. No
-        proviene de historias clínicas ni de encuestas reales.
+        {tx.demoNoticeBefore}
+        <strong>{tx.demoNoticeStrong}</strong>
+        {tx.demoNoticeAfter}
       </DemoNotice>
 
       {error && <ErrorBanner message={error} onRetry={load} />}
 
       {loading ? (
-        <PageLoading label="Cargando datasets…" />
+        <PageLoading label={tx.loadingDatasets} />
       ) : datasets.length === 0 ? (
         <EmptyState
-          title="Sin datasets registrados"
-          message="Cargue un archivo CSV/XLSX con el esquema requerido o genere la cohorte sintética de demostración."
+          title={tx.emptyTitle}
+          message={tx.emptyMessage}
           action={
             <button className="btn-accent mt-2" onClick={ensureDemo}>
               <Database className="h-4 w-4" />
-              Generar dataset demo
+              {tx.generateDemo}
             </button>
           }
         />
@@ -200,30 +397,30 @@ export default function DatasetsPage() {
                     <Database className="h-5 w-5" />
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    {dataset.is_demo && <Badge tone="warning">Sintético</Badge>}
-                    <Badge tone={dataset.status === "ready" ? "success" : "neutral"}>{dataset.status}</Badge>
+                    {dataset.is_demo && <Badge tone="warning">{tx.synthetic}</Badge>}
+                    <Badge tone={dataset.status === "ready" ? "success" : "neutral"}>{statusLabel(dataset.status)}</Badge>
                   </div>
                 </div>
-                <h2 className="mt-3 text-sm font-bold text-navy-900">{dataset.name}</h2>
+                <h2 className="mt-3 text-sm font-bold text-ink">{dataset.name}</h2>
                 <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-slate-500">
-                  {dataset.description || "Sin descripción."}
+                  {dataset.description || tx.noDescription}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg bg-slate-50 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Filas</p>
-                    <p className="font-bold text-navy-900">{formatNumber(dataset.rows_count)}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">{tx.rows}</p>
+                    <p className="font-bold text-ink">{formatNumber(dataset.rows_count)}</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Columnas</p>
-                    <p className="font-bold text-navy-900">{formatNumber(dataset.columns_count)}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">{tx.columns}</p>
+                    <p className="font-bold text-ink">{formatNumber(dataset.columns_count)}</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Faltantes</p>
-                    <p className="font-bold text-navy-900">{Number(q.missing_pct ?? 0).toFixed(1)}%</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">{tx.missing}</p>
+                    <p className="font-bold text-ink">{Number(q.missing_pct ?? 0).toFixed(1)}%</p>
                   </div>
                   <div className="rounded-lg bg-slate-50 p-2.5">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Duplicados</p>
-                    <p className="font-bold text-navy-900">{formatNumber(Number(q.duplicate_rows ?? 0))}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">{tx.duplicates}</p>
+                    <p className="font-bold text-ink">{formatNumber(Number(q.duplicate_rows ?? 0))}</p>
                   </div>
                 </div>
                 <p className="mt-3 truncate text-[10px] text-slate-400">
@@ -232,12 +429,12 @@ export default function DatasetsPage() {
                 <div className="mt-4 flex gap-2">
                   <button className="btn-ghost flex-1" onClick={() => loadDetail(dataset, "variables")}>
                     <Layers className="h-4 w-4" />
-                    Explorar
+                    {tx.explore}
                   </button>
                   {dataset.download_url && (
                     <button
                       className="btn-ghost"
-                      title="Descargar CSV"
+                      title={tx.downloadCsv}
                       onClick={() => downloadFile(`/datasets/${dataset.id}/download`, `${dataset.name}.csv`)}
                     >
                       <Download className="h-4 w-4" />
@@ -253,30 +450,18 @@ export default function DatasetsPage() {
       <section className="card p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-bold text-navy-900">Esquema esperado para cargas</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Se requieren variables clínicas, conductuales, ambientales y el desenlace de seguimiento. Consulte
-              el diccionario completo en Documentación.
-            </p>
+            <h2 className="text-sm font-bold text-ink">{tx.expectedSchema}</h2>
+            <p className="mt-1 text-xs text-slate-500">{tx.expectedSchemaDesc}</p>
           </div>
           {can("datasets", "write") && (
             <button className="btn-ghost" onClick={ensureDemo}>
               <Plus className="h-4 w-4" />
-              Asegurar dataset demo
+              {tx.ensureDemo}
             </button>
           )}
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            "age, sex, region",
-            "bmi, systolic_bp, diastolic_bp",
-            "cholesterol_total, hdl, glucose",
-            "smoking, physical_activity_min",
-            "diabetes, hypertension, family_history",
-            "pm25, green_space, stress_level",
-            "event, followup_years",
-            "cohort_year (opcional)",
-          ].map((item) => (
+          {tx.schemaFields.map((item) => (
             <div key={item} className="flex items-start gap-2 rounded-lg border border-slate-100 px-3 py-2 text-[11px] text-slate-600">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
               {item}
@@ -288,8 +473,8 @@ export default function DatasetsPage() {
       <Modal
         open={detail !== null}
         onClose={() => setDetail(null)}
-        title={detail?.name ?? "Dataset"}
-        description={detail ? `${formatNumber(detail.rows_count)} filas · ${detail.columns_count} columnas · checksum ${detail.checksum?.slice(0, 12) ?? "—"}` : undefined}
+        title={detail?.name ?? tx.dataset}
+        description={detail ? `${formatNumber(detail.rows_count)} ${tx.rowsLower} · ${detail.columns_count} ${tx.columnsLower} · checksum ${detail.checksum?.slice(0, 12) ?? "—"}` : undefined}
         size="xl"
         footer={
           detail ? (
@@ -300,11 +485,11 @@ export default function DatasetsPage() {
                   onClick={() => downloadFile(`/datasets/${detail.id}/download`, `${detail.name}.csv`)}
                 >
                   <Download className="h-4 w-4" />
-                  Descargar CSV
+                  {tx.downloadCsv}
                 </button>
               )}
               <button className="btn-primary" onClick={() => setDetail(null)}>
-                Cerrar
+                {tx.close}
               </button>
             </>
           ) : undefined
@@ -323,14 +508,14 @@ export default function DatasetsPage() {
                   }
                   onClick={() => switchTab(key)}
                 >
-                  {key === "variables" ? "Diccionario" : key === "quality" ? "Calidad" : "Vista previa"}
+                  {key === "variables" ? tx.tabDictionary : key === "quality" ? tx.tabQuality : tx.tabPreview}
                 </button>
               ))}
             </div>
 
             {detailLoading && (
               <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-                <Spinner className="h-4 w-4" /> Cargando información…
+                <Spinner className="h-4 w-4" /> {tx.loadingInfo}
               </div>
             )}
 
@@ -339,19 +524,19 @@ export default function DatasetsPage() {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Variable</th>
-                      <th>Tipo</th>
-                      <th>Faltantes</th>
-                      <th>Rango</th>
-                      <th>Media</th>
-                      <th>Únicos</th>
+                      <th>{tx.colVariable}</th>
+                      <th>{tx.colType}</th>
+                      <th>{tx.colMissing}</th>
+                      <th>{tx.colRange}</th>
+                      <th>{tx.colMean}</th>
+                      <th>{tx.colUnique}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {variables.map((variable) => (
                       <tr key={variable.name}>
                         <td>
-                          <p className="font-mono text-[11px] font-semibold text-navy-900">{variable.name}</p>
+                          <p className="font-mono text-[11px] font-semibold text-ink">{variable.name}</p>
                           <p className="text-[10px] text-slate-400">{variable.label}</p>
                         </td>
                         <td className="text-[11px]">{variable.dtype}</td>
@@ -374,24 +559,26 @@ export default function DatasetsPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
-                    ["Filas", formatNumber(quality.rows)],
-                    ["Columnas", formatNumber(quality.columns)],
-                    ["Faltantes", `${Number(quality.missing_pct ?? 0).toFixed(2)}%`],
-                    ["Duplicados", formatNumber(quality.duplicate_rows)],
+                    [tx.rows, formatNumber(quality.rows)],
+                    [tx.columns, formatNumber(quality.columns)],
+                    [tx.missing, `${Number(quality.missing_pct ?? 0).toFixed(2)}%`],
+                    [tx.duplicates, formatNumber(quality.duplicate_rows)],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-                      <p className="mt-0.5 text-lg font-bold text-navy-900">{value}</p>
+                      <p className="mt-0.5 text-lg font-bold text-ink">{value}</p>
                     </div>
                   ))}
                 </div>
                 {quality.target && (
                   <div className="rounded-lg border border-slate-100 p-4">
-                    <p className="text-xs font-bold text-navy-900">Distribución del desenlace</p>
+                    <p className="text-xs font-bold text-ink">{tx.outcomeDistribution}</p>
                     <p className="mt-1 text-sm text-slate-600">
-                      Prevalencia observada: <strong>{(Number(quality.target.prevalence) * 100).toFixed(2)}%</strong>{" "}
-                      ({formatNumber(quality.target.positives)} eventos / {formatNumber(quality.target.negatives)} sin
-                      evento). Los eventos tardíos y las censuras se tratan en el motor de supervivencia.
+                      {tx.prevalenceObserved}{" "}
+                      <strong>{(Number(quality.target.prevalence) * 100).toFixed(2)}%</strong>{" "}
+                      {tx.prevalenceDetail
+                        .replace("{pos}", formatNumber(quality.target.positives))
+                        .replace("{neg}", formatNumber(quality.target.negatives))}
                     </p>
                   </div>
                 )}
@@ -400,9 +587,9 @@ export default function DatasetsPage() {
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>Variable con faltantes</th>
-                          <th>Cantidad</th>
-                          <th>Porcentaje</th>
+                          <th>{tx.colVariableMissing}</th>
+                          <th>{tx.colCount}</th>
+                          <th>{tx.colPercentage}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -421,7 +608,7 @@ export default function DatasetsPage() {
                 )}
                 <div className="rounded-lg bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
                   <FileSpreadsheet className="mr-1.5 inline h-3.5 w-3.5" />
-                  Checksum SHA-256: <span className="break-all font-mono text-[10px]">{detail.checksum ?? "—"}</span>
+                  {tx.checksumLabel} <span className="break-all font-mono text-[10px]">{detail.checksum ?? "—"}</span>
                 </div>
               </div>
             )}
@@ -450,7 +637,7 @@ export default function DatasetsPage() {
                 </table>
                 {preview.columns.length > 14 && (
                   <p className="px-3 py-2 text-[10px] text-slate-400">
-                    Se muestran 14 de {preview.columns.length} columnas. Descargue el CSV para el detalle completo.
+                    {tx.previewTruncated.replace("{n}", String(preview.columns.length))}
                   </p>
                 )}
               </div>
@@ -462,16 +649,16 @@ export default function DatasetsPage() {
       <Modal
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
-        title="Cargar dataset"
-        description="Formatos admitidos: CSV (UTF-8/Latin-1) y XLSX, hasta 60 MB y mínimo 50 registros."
+        title={tx.uploadTitle}
+        description={tx.uploadDescription}
         size="lg"
         footer={
           <>
             <button className="btn-ghost" onClick={() => setUploadOpen(false)}>
-              Cancelar
+              {tx.cancel}
             </button>
             <button className="btn-accent" form="upload-form" disabled={uploading}>
-              {uploading ? "Validando…" : "Cargar y validar"}
+              {uploading ? tx.validating : tx.uploadValidate}
             </button>
           </>
         }
@@ -479,11 +666,11 @@ export default function DatasetsPage() {
         <form id="upload-form" onSubmit={upload} className="space-y-4">
           <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center">
             <UploadCloud className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="mt-2 text-sm font-semibold text-navy-900">
-              {file ? file.name : "Seleccione un archivo CSV o XLSX"}
+            <p className="mt-2 text-sm font-semibold text-ink">
+              {file ? file.name : tx.selectFile}
             </p>
             <p className="mt-0.5 text-xs text-slate-500">
-              {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : "El esquema se valida antes de guardar."}
+              {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : tx.schemaValidated}
             </p>
             <input
               type="file"
@@ -499,28 +686,27 @@ export default function DatasetsPage() {
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nombre del dataset">
+            <Field label={tx.nameLabel}>
               <input className="input" value={meta.name} onChange={(e) => setMeta({ ...meta, name: e.target.value })} required />
             </Field>
-            <Field label="Fuente">
+            <Field label={tx.sourceLabel}>
               <input className="input" value={meta.source} onChange={(e) => setMeta({ ...meta, source: e.target.value })} />
             </Field>
-            <Field label="Licencia">
+            <Field label={tx.licenseLabel}>
               <input className="input" value={meta.license} onChange={(e) => setMeta({ ...meta, license: e.target.value })} />
             </Field>
-            <Field label="¿Es de demostración?">
+            <Field label={tx.isDemoLabel}>
               <select className="input" value={meta.is_demo ? "true" : "false"} onChange={(e) => setMeta({ ...meta, is_demo: e.target.value === "true" })}>
-                <option value="false">No</option>
-                <option value="true">Sí (sintético)</option>
+                <option value="false">{tx.no}</option>
+                <option value="true">{tx.yesSynthetic}</option>
               </select>
             </Field>
           </div>
-          <Field label="Descripción" hint="Documente procedencia, periodo y cualquier limitación conocida.">
+          <Field label={tx.descriptionLabel} hint={tx.descriptionHint}>
             <textarea className="input min-h-20" value={meta.description} onChange={(e) => setMeta({ ...meta, description: e.target.value })} />
           </Field>
           <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[11px] leading-relaxed text-amber-900">
-            No cargue datos personales identificables. Use seudónimos y conserve la llave de reidentificación fuera
-            de la plataforma.
+            {tx.privacyNote}
           </div>
         </form>
       </Modal>
