@@ -35,7 +35,7 @@ Tampoco permite validación geográfica (una sola región) ni un C-index informa
 ## Instalación
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
@@ -44,7 +44,7 @@ copy .env.example .env
 Para una reinstalación exacta del entorno verificado:
 
 ```powershell
-pip install -r requirements.lock
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.lock
 ```
 
 Frontend:

@@ -177,6 +177,22 @@ export default function ChatWidget() {
             ))}
           </div>
 
+          {chat.voice.error && (
+            <p className="border-t border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800">
+              {chat.voice.error === "not-allowed" || chat.voice.error === "service-not-allowed"
+                ? lang === "en"
+                  ? "Microphone permission denied. Allow mic access in your browser."
+                  : "Permiso de micrófono denegado. Habilita el micrófono en tu navegador."
+                : chat.voice.error === "audio-capture"
+                  ? lang === "en"
+                    ? "No microphone detected."
+                    : "No se detectó ningún micrófono."
+                  : lang === "en"
+                    ? `Voice dictation unavailable (${chat.voice.error}). Try Chrome or Edge.`
+                    : `Dictado por voz no disponible (${chat.voice.error}). Usa Chrome o Edge.`}
+            </p>
+          )}
+
           <form onSubmit={submit} className="flex items-center gap-1.5 border-t border-slate-200 bg-surface p-2.5">
             {chat.voice.supported && (
               <button
