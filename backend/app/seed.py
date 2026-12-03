@@ -6,6 +6,9 @@ from sqlalchemy.orm import Session
 
 from .config import DEMO_DIR, settings
 from .demo_data import (
+    DEMO_DATASET_DESCRIPTION,
+    DEMO_DATASET_NAME,
+    DEMO_DATASET_NAMES,
     FEATURE_DESCRIPTIONS,
     FEATURE_LABELS,
     ensure_demo_dataset,
@@ -203,17 +206,14 @@ def _seed_users(db: Session) -> None:
 
 
 def _seed_demo_dataset(db: Session) -> Dataset:
-    dataset = db.query(Dataset).filter(Dataset.name == "Demostración sintética CARDIOAI").one_or_none()
+    dataset = db.query(Dataset).filter(Dataset.name.in_(DEMO_DATASET_NAMES)).one_or_none()
     path, df = ensure_demo_dataset()
     if dataset is None:
         dataset = Dataset(
-            name="Demostración sintética CARDIOAI",
+            name=DEMO_DATASET_NAME,
             source="Generado por CARDIOAI (semilla fija)",
             license="Uso exclusivo de demostración",
-            description=(
-                "Cohorte sintética de 1.200 registros generada con semilla fija para demostrar el "
-                "funcionamiento técnico. No son datos reales ni resultados clínicos."
-            ),
+            description=DEMO_DATASET_DESCRIPTION,
             version="1.0",
             is_demo=True,
             status="ready",
@@ -246,11 +246,19 @@ def _seed_demo_dataset(db: Session) -> Dataset:
                 )
             )
         db.flush()
+    else:
+        dataset.name = DEMO_DATASET_NAME
+        dataset.source = "Generado por CARDIOAI (semilla fija)"
+        dataset.description = DEMO_DATASET_DESCRIPTION
     return dataset
 
 
 def _seed_patients(db: Session) -> None:
     if db.query(func.count(Patient.id)).scalar():
+        db.query(Patient).filter(Patient.notes == "Registro sintético de demostración.").update(
+            {Patient.notes: "Registro generado para demostración."},
+            synchronize_session=False,
+        )
         return
     _, df = ensure_demo_dataset()
     sample = df.sample(min(60, len(df)), random_state=settings.demo_seed)
@@ -283,7 +291,7 @@ def _seed_patients(db: Session) -> None:
                 event=bool(row["event"]),
                 followup_years=float(row["followup_years"]),
                 cohort_year=int(row["cohort_year"]),
-                notes="Registro sintético de demostración.",
+                notes="Registro generado para demostración.",
                 is_demo=True,
                 is_active=True,
                 created_by=admin.id if admin else None,
@@ -302,6 +310,15 @@ def _seed_documents(db: Session) -> None:
 
 def _seed_alerts(db: Session) -> None:
     if db.query(func.count(Alert.id)).scalar():
+        db.query(Alert).filter(Alert.message.like("%dataset SINTÉTICO de demostración%")).update(
+            {
+                Alert.message: (
+                    "La plataforma está operando con una cohorte generada para demostración. "
+                    "Las métricas y predicciones no son evidencia clínica ni sustituyen la evaluación profesional."
+                )
+            },
+            synchronize_session=False,
+        )
         return
     db.add(
         Alert(
@@ -309,7 +326,7 @@ def _seed_alerts(db: Session) -> None:
             severity="info",
             title="Entorno de demostración",
             message=(
-                "La plataforma está operando con un dataset SINTÉTICO de demostración. "
+                "La plataforma está operando con una cohorte generada para demostración. "
                 "Las métricas y predicciones no son evidencia clínica ni sustituyen la evaluación profesional."
             ),
             module="dashboard",

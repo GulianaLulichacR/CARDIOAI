@@ -29,7 +29,7 @@ FORMATS = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-off
 
 DISCLAIMER = (
     "Documento generado por CARDIOAI con fines de investigación y demostración. Los datos y métricas "
-    "no constituyen evidencia clínica, independientemente de que el dataset sea sintético o observado. "
+    "no constituyen evidencia clínica, independientemente de la procedencia del dataset. "
     "No usar para diagnóstico ni para decisiones asistenciales sin validación externa y supervisión profesional."
 )
 

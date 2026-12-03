@@ -104,7 +104,7 @@ data/results/table3_calibration.csv
 data/results/table4_subgroups.csv
 data/results/table5_delong.csv
 data/results/figures/*.png        (300 dpi)
-data/results/RESULTS.md
+data/results/model_comparison.json
 ```
 
 También puede registrar el dataset desde la API:

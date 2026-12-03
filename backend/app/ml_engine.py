@@ -60,6 +60,9 @@ from .demo_data import (
     ADDITIONAL_NUMERIC,
     BOOLEAN_FEATURES,
     CATEGORICAL_FEATURES,
+    DEMO_DATASET_DESCRIPTION,
+    DEMO_DATASET_NAME,
+    DEMO_DATASET_NAMES,
     FEATURE_LABELS,
     FEATURES,
     NUMERIC_FEATURES,
@@ -273,13 +276,13 @@ def split_dataset(df: pd.DataFrame, seed: int = SEED) -> SplitBundle:
 def load_training_frame(db: Session, dataset_id: int | None) -> tuple[pd.DataFrame, bool, Dataset | None]:
     if dataset_id is None:
         path, df = ensure_demo_dataset()
-        dataset = db.query(Dataset).filter(Dataset.name == "Demostración sintética CARDIOAI").one_or_none()
+        dataset = db.query(Dataset).filter(Dataset.name.in_(DEMO_DATASET_NAMES)).one_or_none()
         if dataset is None:
             dataset = Dataset(
-                name="Demostración sintética CARDIOAI",
+                name=DEMO_DATASET_NAME,
                 source="Generado por CARDIOAI (semilla fija)",
                 license="Uso exclusivo de demostración",
-                description="Cohorte sintética con fines de demostración técnica. No son datos reales.",
+                description=DEMO_DATASET_DESCRIPTION,
                 version="1.0",
                 is_demo=True,
                 status="ready",
@@ -290,6 +293,9 @@ def load_training_frame(db: Session, dataset_id: int | None) -> tuple[pd.DataFra
             )
             db.add(dataset)
             db.flush()
+        else:
+            dataset.name = DEMO_DATASET_NAME
+            dataset.description = DEMO_DATASET_DESCRIPTION
         return df, True, dataset
 
     dataset = db.get(Dataset, dataset_id)
@@ -1407,7 +1413,7 @@ def _fit_and_evaluate(
             "Métricas sobre una cohorte observada de acceso público (Framingham). "
             "No constituyen validación clínica externa ni evidencia de beneficio asistencial."
             if not run.is_demo
-            else "Métricas sobre datos sintéticos de demostración. No constituyen evidencia clínica."
+            else "Métricas sobre datos generados para demostración. No constituyen evidencia clínica."
         ),
     }
 

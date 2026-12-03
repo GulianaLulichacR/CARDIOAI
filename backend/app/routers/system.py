@@ -81,7 +81,7 @@ def info(
 def limitations(user: User = Depends(require_permission("dashboard", "read"))):
     return {
         "items": [
-            "CARDIOAI genera una cohorte sintética de demostración y admite registrar el dataset observado Framingham. El origen de cada resultado depende del dataset usado para entrenar el modelo correspondiente.",
+            "CARDIOAI genera una cohorte para demostración y admite registrar el dataset observado Framingham. El origen de cada resultado depende del dataset usado para entrenar el modelo correspondiente.",
             "Las métricas de los modelos no constituyen evidencia clínica ni han sido validadas por pares.",
             "Los umbrales de riesgo (bajo/moderado/alto) son configurables y de demostración; no provienen de una guía clínica validada para esta población.",
             "La estrategia de validación depende de los datos disponibles. Framingham tiene una sola región y no contiene año de cohorte; no permite validación geográfica ni temporal y no sustituye validación externa.",
@@ -89,7 +89,7 @@ def limitations(user: User = Depends(require_permission("dashboard", "read"))):
             "La recuperación de contraseña no envía correo automático: requiere intervención administrativa.",
             "La revocación de sesiones JWT no está implementada del lado servidor; el token expira según configuración.",
             "La integración con n8n, MinIO, MLflow y un LLM requiere credenciales y servicios externos; se entregan flujos y configuración, no credenciales.",
-            "Las concentraciones de PM2.5 de la cohorte sintética son ilustrativas; para análisis observados deben provenir de fuentes documentadas con licencia.",
+            "Las concentraciones de PM2.5 de la cohorte de demostración son ilustrativas; para análisis observados deben provenir de fuentes documentadas con licencia.",
             "El sistema no reemplaza la evaluación de un profesional de la salud ni debe usarse para decisiones asistenciales.",
         ],
         "responsible_use": (

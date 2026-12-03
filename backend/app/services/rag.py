@@ -188,7 +188,7 @@ def _platform_answer(question: str, context: dict[str, Any], lang: str) -> str |
         )
         if english:
             origin = (
-                "It is a model trained with synthetic demonstration data."
+                "It is a model trained with demo-generated data."
                 if active["demo"]
                 else "It is a model trained with an observed public cohort."
             )
@@ -201,7 +201,7 @@ def _platform_answer(question: str, context: dict[str, Any], lang: str) -> str |
         return (
             f"El modelo activo es {active['name']} ({active['algorithm']}), con AUC-ROC en el "
             f"holdout de prueba {active['auc']} y F1 {active['f1']} en el conjunto retenido. Horizonte: "
-            f"{active['horizon']} años. {'Es un modelo entrenado con datos sintéticos de demostración.' if active['demo'] else 'Es un modelo entrenado con una cohorte pública observada.'} "
+            f"{active['horizon']} años. {'Es un modelo entrenado con datos generados para demostración.' if active['demo'] else 'Es un modelo entrenado con una cohorte pública observada.'} "
             f"Comparación de modelos listos: {comparison or 'sin métricas disponibles'}. "
             f"Hay {context['models_ready']} modelos entrenados en total."
         )
@@ -232,13 +232,13 @@ def _platform_answer(question: str, context: dict[str, Any], lang: str) -> str |
         if english:
             return (
                 f"The database contains {context['patients']} active patient records and "
-                f"{context['predictions']} predictions. The synthetic demonstration dataset is labelled "
+                f"{context['predictions']} predictions. The demonstration dataset is labelled "
                 "as such; the observed public dataset is registered with its provenance, licence and "
                 "SHA-256 fingerprint. Neither should be presented as clinical evidence of benefit."
             )
         return (
             f"La base contiene {context['patients']} registros de pacientes activos y "
-            f"{context['predictions']} predicciones. El dataset sintético de demostración está "
+            f"{context['predictions']} predicciones. El dataset de demostración está "
             "etiquetado como tal; el dataset público observado se registra con su procedencia, "
             "licencia y huella SHA-256. Ninguno de los dos debe presentarse como evidencia clínica "
             "de beneficio."

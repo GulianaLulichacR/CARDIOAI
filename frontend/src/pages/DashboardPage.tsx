@@ -83,7 +83,7 @@ const M = {
     activeModelSubtitle: "Selección automática por AUC temporal.",
     aucTemporal: "AUC-ROC temporal",
     trained: "Entrenado",
-    synthetic: "Datos sintéticos",
+    demoModel: "Modelo demo",
     active: "Activo",
     newPrediction: "Nueva predicción",
     noActiveModel: "Sin modelo activo",
@@ -110,7 +110,7 @@ const M = {
     platformTitle: "Estado de la plataforma",
     platformSubtitle: "Resumen de capacidades y datos disponibles.",
     datasetsCount: "{n} datasets",
-    datasetsHint: "Incluye cohorte sintética base",
+    datasetsHint: "Incluye cohorte base de demostración",
     auditActive: "Auditoría activa",
     auditActiveHint: "Bitácora append-only",
     alertsCount: "{n} alertas",
@@ -159,7 +159,7 @@ const M = {
     activeModelSubtitle: "Automatic selection by temporal AUC.",
     aucTemporal: "Temporal AUC-ROC",
     trained: "Trained",
-    synthetic: "Synthetic data",
+    demoModel: "Demo model",
     active: "Active",
     newPrediction: "New prediction",
     noActiveModel: "No active model",
@@ -186,7 +186,7 @@ const M = {
     platformTitle: "Platform status",
     platformSubtitle: "Summary of capabilities and available data.",
     datasetsCount: "{n} datasets",
-    datasetsHint: "Includes the base synthetic cohort",
+    datasetsHint: "Includes the base demo cohort",
     auditActive: "Audit active",
     auditActiveHint: "Append-only log",
     alertsCount: "{n} alerts",
@@ -451,7 +451,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                {data.active_model.is_demo && <Badge tone="warning">{tx.synthetic}</Badge>}
+                {data.active_model.is_demo && <Badge tone="warning">{tx.demoModel}</Badge>}
                 <Badge tone="success">{tx.active}</Badge>
               </div>
               <Link to="/prediction" className="btn-accent mt-5 w-full">

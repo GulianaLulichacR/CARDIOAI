@@ -40,6 +40,15 @@ interface Variable {
   unique: number;
 }
 
+interface PublicDataset {
+  key: string;
+  name: string;
+  source: string;
+  description: string;
+  expected_rows: number;
+  downloaded: boolean;
+}
+
 const M = {
   es: {
     eyebrow: "Datos",
@@ -48,16 +57,16 @@ const M = {
       "Registro, validación y trazabilidad de las fuentes de datos. Cada carga calcula checksum, valores faltantes, duplicados y perfil de variables.",
     uploadDataset: "Cargar dataset",
     demoNoticeBefore: "El dataset base es una cohorte ",
-    demoNoticeStrong: "sintética",
+    demoNoticeStrong: "generada",
     demoNoticeAfter:
-      " de 1.200 registros con semilla fija. No proviene de historias clínicas ni de encuestas reales.",
+      " para demostración, de 1.200 registros con semilla fija. No proviene de historias clínicas ni de encuestas reales.",
     loadingDatasets: "Cargando datasets…",
     emptyTitle: "Sin datasets registrados",
     emptyMessage:
-      "Cargue un archivo CSV/XLSX con el esquema requerido o genere la cohorte sintética de demostración.",
+      "Cargue un archivo CSV/XLSX con el esquema requerido o genere la cohorte de demostración.",
     generateDemo: "Generar dataset demo",
     errorLoad: "No se pudieron cargar los datasets.",
-    synthetic: "Sintético",
+    demoLabel: "Demo",
     noDescription: "Sin descripción.",
     rows: "Filas",
     columns: "Columnas",
@@ -115,7 +124,7 @@ const M = {
     licenseLabel: "Licencia",
     isDemoLabel: "¿Es de demostración?",
     no: "No",
-    yesSynthetic: "Sí (sintético)",
+    yesDemo: "Sí (demostración)",
     descriptionLabel: "Descripción",
     descriptionHint: "Documente procedencia, periodo y cualquier limitación conocida.",
     privacyNote:
@@ -124,6 +133,17 @@ const M = {
     defaultLicense: "No especificada",
     notifyDemoReady: "Dataset de demostración disponible.",
     notifyDemoError: "No se pudo crear el dataset demo.",
+    publicDatasetsTitle: "Datasets públicos disponibles",
+    publicDatasetsDescription:
+      "Registre Framingham para incorporarlo al catálogo. Después deberá seleccionarlo y entrenar un modelo desde Modelos; registrarlo no cambia el modelo activo.",
+    registerPublicDataset: "Registrar dataset",
+    publicDatasetRegistered: "Ya está registrado",
+    publicDatasetReadOnly: "Solicite permiso para registrar datasets.",
+    publicDatasetCached: "Archivo fuente disponible en el servidor",
+    publicDatasetRows: "{n} registros esperados",
+    publicDatasetLoadError: "No se pudo cargar el catálogo de datasets públicos.",
+    notifyPublicRegistered: "Dataset público registrado y listo para entrenamiento.",
+    notifyPublicRegisterError: "No se pudo registrar el dataset público.",
     notifySelectFile: "Seleccione un archivo CSV o XLSX.",
     notifyUploaded: "Dataset cargado y validado.",
     notifyUploadError: "No se pudo cargar el dataset.",
@@ -135,17 +155,17 @@ const M = {
     description:
       "Registration, validation and traceability of data sources. Each upload computes a checksum, missing values, duplicates and variable profile.",
     uploadDataset: "Upload dataset",
-    demoNoticeBefore: "The base dataset is a ",
-    demoNoticeStrong: "synthetic",
+    demoNoticeBefore: "The base dataset is a cohort ",
+    demoNoticeStrong: "generated",
     demoNoticeAfter:
-      " cohort of 1,200 records with a fixed seed. It does not come from medical records or real surveys.",
+      " for demonstration, with 1,200 records and a fixed seed. It does not come from medical records or real surveys.",
     loadingDatasets: "Loading datasets…",
     emptyTitle: "No datasets registered",
     emptyMessage:
-      "Upload a CSV/XLSX file with the required schema or generate the synthetic demonstration cohort.",
+      "Upload a CSV/XLSX file with the required schema or generate the demonstration cohort.",
     generateDemo: "Generate demo dataset",
     errorLoad: "Datasets could not be loaded.",
-    synthetic: "Synthetic",
+    demoLabel: "Demo",
     noDescription: "No description.",
     rows: "Rows",
     columns: "Columns",
@@ -203,7 +223,7 @@ const M = {
     licenseLabel: "License",
     isDemoLabel: "Is it a demo dataset?",
     no: "No",
-    yesSynthetic: "Yes (synthetic)",
+    yesDemo: "Yes (demonstration)",
     descriptionLabel: "Description",
     descriptionHint: "Document provenance, period and any known limitation.",
     privacyNote:
@@ -212,6 +232,17 @@ const M = {
     defaultLicense: "Unspecified",
     notifyDemoReady: "Demo dataset available.",
     notifyDemoError: "The demo dataset could not be created.",
+    publicDatasetsTitle: "Available public datasets",
+    publicDatasetsDescription:
+      "Register Framingham to add it to the catalogue. Then select it and train a model from Models; registration does not change the active model.",
+    registerPublicDataset: "Register dataset",
+    publicDatasetRegistered: "Already registered",
+    publicDatasetReadOnly: "Request permission to register datasets.",
+    publicDatasetCached: "Source file is available on the server",
+    publicDatasetRows: "{n} expected records",
+    publicDatasetLoadError: "The public dataset catalogue could not be loaded.",
+    notifyPublicRegistered: "Public dataset registered and ready for training.",
+    notifyPublicRegisterError: "The public dataset could not be registered.",
     notifySelectFile: "Select a CSV or XLSX file.",
     notifyUploaded: "Dataset uploaded and validated.",
     notifyUploadError: "The dataset could not be uploaded.",
@@ -231,6 +262,9 @@ export default function DatasetsPage() {
   const { can } = useAuth();
   const { notify } = useToast();
   const [datasets, setDatasets] = useState<Dataset[]>([]);
+  const [publicDatasets, setPublicDatasets] = useState<PublicDataset[]>([]);
+  const [publicLoadError, setPublicLoadError] = useState("");
+  const [registeringPublic, setRegisteringPublic] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<Dataset | null>(null);
@@ -258,10 +292,17 @@ export default function DatasetsPage() {
       setDatasets(await api.get<Dataset[]>("/datasets"));
     } catch (err) {
       setError(err instanceof Error ? err.message : tx.errorLoad);
-    } finally {
       setLoading(false);
+      return;
     }
-  }, [tx.errorLoad]);
+    try {
+      setPublicDatasets(await api.get<PublicDataset[]>("/public-datasets"));
+      setPublicLoadError("");
+    } catch (err) {
+      setPublicLoadError(err instanceof Error ? err.message : tx.publicDatasetLoadError);
+    }
+    setLoading(false);
+  }, [tx.errorLoad, tx.publicDatasetLoadError]);
 
   useEffect(() => {
     load();
@@ -310,6 +351,19 @@ export default function DatasetsPage() {
       load();
     } catch (err) {
       notify(err instanceof Error ? err.message : tx.notifyDemoError, "error");
+    }
+  };
+
+  const registerPublicDataset = async (dataset: PublicDataset) => {
+    setRegisteringPublic(dataset.key);
+    try {
+      await api.post<Dataset>(`/public-datasets/${dataset.key}/register`);
+      notify(tx.notifyPublicRegistered, "success");
+      await load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : tx.notifyPublicRegisterError, "error");
+    } finally {
+      setRegisteringPublic(null);
     }
   };
 
@@ -372,6 +426,61 @@ export default function DatasetsPage() {
       </DemoNotice>
 
       {error && <ErrorBanner message={error} onRetry={load} />}
+      {publicLoadError && <ErrorBanner message={publicLoadError} onRetry={load} />}
+
+      {publicDatasets.length > 0 && (
+        <section className="card p-5">
+          <div className="mb-3">
+            <h2 className="text-sm font-bold text-ink">{tx.publicDatasetsTitle}</h2>
+            <p className="mt-1 text-xs text-slate-500">{tx.publicDatasetsDescription}</p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {publicDatasets.map((publicDataset) => {
+              const isRegistered = datasets.some((dataset) => dataset.name === publicDataset.name);
+              return (
+                <article key={publicDataset.key} className="rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <Database className="mt-0.5 h-4 w-4 shrink-0 text-accent-700" />
+                      <div>
+                        <h3 className="text-xs font-bold text-ink">{publicDataset.name}</h3>
+                        <p className="mt-1 text-[10px] text-slate-500">{publicDataset.source}</p>
+                      </div>
+                    </div>
+                    {isRegistered && <Badge tone="success">{tx.publicDatasetRegistered}</Badge>}
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-600">{publicDataset.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge tone="neutral">
+                        {tx.publicDatasetRows.replace("{n}", formatNumber(publicDataset.expected_rows))}
+                      </Badge>
+                      {publicDataset.downloaded && <Badge tone="info">{tx.publicDatasetCached}</Badge>}
+                    </div>
+                    {can("datasets", "write") ? (
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        disabled={isRegistered || registeringPublic === publicDataset.key}
+                        onClick={() => registerPublicDataset(publicDataset)}
+                      >
+                        {registeringPublic === publicDataset.key ? (
+                          <Spinner className="h-4 w-4" />
+                        ) : (
+                          <Database className="h-4 w-4" />
+                        )}
+                        {isRegistered ? tx.publicDatasetRegistered : tx.registerPublicDataset}
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-slate-500">{tx.publicDatasetReadOnly}</span>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {loading ? (
         <PageLoading label={tx.loadingDatasets} />
@@ -397,7 +506,7 @@ export default function DatasetsPage() {
                     <Database className="h-5 w-5" />
                   </span>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    {dataset.is_demo && <Badge tone="warning">{tx.synthetic}</Badge>}
+                    {dataset.is_demo && <Badge tone="warning">{tx.demoLabel}</Badge>}
                     <Badge tone={dataset.status === "ready" ? "success" : "neutral"}>{statusLabel(dataset.status)}</Badge>
                   </div>
                 </div>
@@ -698,7 +807,7 @@ export default function DatasetsPage() {
             <Field label={tx.isDemoLabel}>
               <select className="input" value={meta.is_demo ? "true" : "false"} onChange={(e) => setMeta({ ...meta, is_demo: e.target.value === "true" })}>
                 <option value="false">{tx.no}</option>
-                <option value="true">{tx.yesSynthetic}</option>
+                <option value="true">{tx.yesDemo}</option>
               </select>
             </Field>
           </div>

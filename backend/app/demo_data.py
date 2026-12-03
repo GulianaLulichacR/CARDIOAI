@@ -15,6 +15,14 @@ import pandas as pd
 
 from .config import DEMO_DIR, settings
 
+DEMO_DATASET_NAME = "Cohorte de demostración CARDIOAI"
+LEGACY_DEMO_DATASET_NAME = "Demostración sintética CARDIOAI"
+DEMO_DATASET_NAMES = (DEMO_DATASET_NAME, LEGACY_DEMO_DATASET_NAME)
+DEMO_DATASET_DESCRIPTION = (
+    "Cohorte de 1.200 registros generada con semilla fija para demostración técnica. "
+    "No son datos reales ni resultados clínicos."
+)
+
 REGIONS: list[dict[str, Any]] = [
     {"name": "Bogotá D.C.", "lat": 4.711, "lon": -74.072, "pm25": 15.4, "weight": 0.20},
     {"name": "Antioquia", "lat": 6.245, "lon": -75.581, "pm25": 14.8, "weight": 0.16},

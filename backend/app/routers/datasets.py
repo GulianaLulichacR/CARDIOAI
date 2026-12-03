@@ -14,6 +14,9 @@ from ..audit import log_action
 from ..config import DATA_DIR
 from ..database import get_db
 from ..demo_data import (
+    DEMO_DATASET_DESCRIPTION,
+    DEMO_DATASET_NAME,
+    DEMO_DATASET_NAMES,
     FEATURE_DESCRIPTIONS,
     FEATURE_LABELS,
     REQUIRED_COLUMNS,
@@ -31,12 +34,13 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def dataset_payload(d: Dataset) -> dict:
+    is_legacy_demo = d.name == LEGACY_DEMO_DATASET_NAME
     return {
         "id": d.id,
-        "name": d.name,
+        "name": DEMO_DATASET_NAME if is_legacy_demo else d.name,
         "source": d.source,
         "license": d.license,
-        "description": d.description,
+        "description": DEMO_DATASET_DESCRIPTION if is_legacy_demo else d.description,
         "version": d.version,
         "is_demo": d.is_demo,
         "status": d.status,
@@ -88,15 +92,18 @@ def create_demo_dataset(
     user: User = Depends(require_permission("datasets", "write")),
     db: Session = Depends(get_db),
 ):
-    existing = db.query(Dataset).filter(Dataset.name == "Demostración sintética CARDIOAI").one_or_none()
+    existing = db.query(Dataset).filter(Dataset.name.in_(DEMO_DATASET_NAMES)).one_or_none()
     if existing:
+        existing.name = DEMO_DATASET_NAME
+        existing.description = DEMO_DATASET_DESCRIPTION
+        db.commit()
         return dataset_payload(existing)
     path, df = ensure_demo_dataset()
     dataset = Dataset(
-        name="Demostración sintética CARDIOAI",
+        name=DEMO_DATASET_NAME,
         source="Generado por CARDIOAI (semilla fija)",
         license="Uso exclusivo de demostración",
-        description="Cohorte sintética para demostración técnica. No son datos reales.",
+        description=DEMO_DATASET_DESCRIPTION,
         version="1.0",
         is_demo=True,
         status="ready",

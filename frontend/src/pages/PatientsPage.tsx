@@ -104,7 +104,7 @@ const M = {
     exportCsv: "Exportar CSV",
     newRecord: "Nuevo registro",
     demoNoticeBefore: "Los registros precargados son ",
-    demoNoticeStrong: "sintéticos",
+    demoNoticeStrong: "generados para demostración",
     demoNoticeAfter:
       " (semilla fija) y se incluyen para demostrar el flujo completo. No corresponden a personas reales.",
     search: "Buscar",
@@ -184,7 +184,7 @@ const M = {
     newPrediction: "Nueva predicción",
     close: "Cerrar",
     loadingDetail: "Cargando detalle…",
-    synthetic: "Sintético",
+    demoLabel: "Demo",
     updated: "Actualizado {date}",
     bmiShort: "IMC",
     bpShort: "PA",
@@ -224,7 +224,7 @@ const M = {
     exportCsv: "Export CSV",
     newRecord: "New record",
     demoNoticeBefore: "The preloaded records are ",
-    demoNoticeStrong: "synthetic",
+    demoNoticeStrong: "generated for demonstration",
     demoNoticeAfter:
       " (fixed seed) and are included to demonstrate the full flow. They do not correspond to real people.",
     search: "Search",
@@ -302,7 +302,7 @@ const M = {
     newPrediction: "New prediction",
     close: "Close",
     loadingDetail: "Loading details…",
-    synthetic: "Synthetic",
+    demoLabel: "Demo",
     updated: "Updated {date}",
     bmiShort: "BMI",
     bpShort: "BP",
@@ -909,7 +909,7 @@ export default function PatientsPage() {
         {detail && !detailLoading && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              {detail.is_demo && <Badge tone="warning">{tx.synthetic}</Badge>}
+              {detail.is_demo && <Badge tone="warning">{tx.demoLabel}</Badge>}
               {detail.last_prediction ? <RiskBadge level={detail.last_prediction.risk_level} /> : <Badge>{tx.noPrediction}</Badge>}
               <span className="text-xs text-slate-500">{tx.updated.replace("{date}", formatDate(detail.updated_at))}</span>
             </div>

@@ -29,7 +29,7 @@ const M = {
       ["Gobernanza", "Roles, auditoría y reportes"],
     ],
     disclaimer:
-      "La plataforma incluye una cohorte sintética de demostración y admite Framingham observado. El origen de métricas y predicciones depende del modelo activo; nada de ello constituye evidencia clínica ni sustituye la evaluación de un profesional de la salud.",
+      "La plataforma incluye una cohorte generada para demostración y admite Framingham observado. El origen de métricas y predicciones depende del modelo activo; nada de ello constituye evidencia clínica ni sustituye la evaluación de un profesional de la salud.",
     eyebrow: "Acceso institucional",
     title: "Iniciar sesión",
     subtitle: "Ingrese con las credenciales asignadas por el administrador de la plataforma.",
@@ -58,7 +58,7 @@ const M = {
       ["Governance", "Roles, audit log and reports"],
     ],
     disclaimer:
-      "The platform includes a synthetic demonstration cohort and supports observed Framingham data. Metrics and predictions depend on the active model; none constitute clinical evidence or replace evaluation by a health professional.",
+      "The platform includes a demo-generated cohort and supports observed Framingham data. Metrics and predictions depend on the active model; none constitute clinical evidence or replace evaluation by a health professional.",
     eyebrow: "Institutional access",
     title: "Sign in",
     subtitle: "Use the credentials assigned by the platform administrator.",

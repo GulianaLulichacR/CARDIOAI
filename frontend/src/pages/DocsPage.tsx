@@ -78,7 +78,7 @@ const M = {
     ],
     limitationsTitle: "Limitaciones declaradas",
     limitations: [
-      "CARDIOAI genera una cohorte sintética para demo y permite registrar el archivo docente observado de Framingham. El origen de cada resultado depende del dataset usado para entrenar el modelo; registre y compruebe su procedencia.",
+      "CARDIOAI genera una cohorte de demostración y permite registrar el archivo docente observado de Framingham. El origen de cada resultado depende del dataset usado para entrenar el modelo; registre y compruebe su procedencia.",
       "Las métricas de los modelos no constituyen evidencia clínica ni han sido validadas por pares.",
       "Los umbrales de riesgo (bajo/moderado/alto) son configurables y de demostración; no provienen de una guía clínica validada para esta población.",
       "La validación depende de las variables disponibles. Framingham no contiene año de cohorte y procede de una sola región: no permite validación temporal ni geográfica; tampoco sustituye validación externa.",
@@ -181,8 +181,8 @@ const M = {
       ["C-index", "Discriminación para modelos de supervivencia."],
       ["IC bootstrap", "Intervalo de confianza del AUC por remuestreo."],
     ],
-    syntheticStrong: "Datos sintéticos.",
-    syntheticText:
+    demoCohortStrong: "Cohorte generada para demostración.",
+    demoCohortText:
       "La cohorte de 1.200 registros se genera con semilla fija 42 y un predictor lineal ilustrativo. No proviene de historias clínicas, encuestas poblacionales ni registros oficiales. Las prevalencias y asociaciones son artificiales y no deben citarse como hallazgos.",
     observedStrong: "Dataset observado disponible.",
     observedText:
@@ -224,7 +224,7 @@ const M = {
     ],
     goodPracticesTitle: "Buenas prácticas de uso",
     goodPracticesText:
-      "No cargue datos personales identificables. Use seudónimos y mantenga la llave de reidentificación fuera de la plataforma. Documente procedencia, versión del dataset, versión del modelo y fecha de cada análisis. Comunique si los datos son sintéticos u observados, su procedencia y la incertidumbre de las estimaciones. No use los resultados para decisiones asistenciales sin validación externa, recalibración local y supervisión profesional.",
+      "No cargue datos personales identificables. Use seudónimos y mantenga la llave de reidentificación fuera de la plataforma. Documente procedencia, versión del dataset, versión del modelo y fecha de cada análisis. Comunique si los datos fueron generados para demostración o son observados, su procedencia y la incertidumbre de las estimaciones. No use los resultados para decisiones asistenciales sin validación externa, recalibración local y supervisión profesional.",
 
     deployTitle: "Arquitectura de despliegue",
     deployIntro:
@@ -314,7 +314,7 @@ const M = {
     ],
     limitationsTitle: "Declared limitations",
     limitations: [
-      "CARDIOAI generates a synthetic demo cohort and supports registering the observed Framingham teaching file. Result provenance depends on the dataset used to train each model; record and verify its source.",
+      "CARDIOAI generates a demo cohort and supports registering the observed Framingham teaching file. Result provenance depends on the dataset used to train each model; record and verify its source.",
       "Model metrics do not constitute clinical evidence and have not been peer reviewed.",
       "Risk thresholds (low/moderate/high) are configurable and for demonstration; they do not come from a clinical guideline validated for this population.",
       "Validation depends on available variables. Framingham has no cohort year and comes from a single region: it does not support temporal or geographic validation and this does not replace external validation.",
@@ -417,8 +417,8 @@ const M = {
       ["C-index", "Discrimination for survival models."],
       ["Bootstrap CI", "Confidence interval of AUC by resampling."],
     ],
-    syntheticStrong: "Synthetic data.",
-    syntheticText:
+    demoCohortStrong: "Demo-generated cohort.",
+    demoCohortText:
       "The 1,200-record cohort is generated with a fixed seed of 42 and an illustrative linear predictor. It does not come from medical records, population surveys or official registries. Prevalences and associations are artificial and should not be cited as findings.",
     observedStrong: "Observed dataset supported.",
     observedText:
@@ -461,7 +461,7 @@ const M = {
     ],
     goodPracticesTitle: "Good usage practices",
     goodPracticesText:
-      "Do not upload personally identifiable data. Use pseudonyms and keep the re-identification key outside the platform. Document provenance, dataset version, model version and the date of each analysis. State whether data are synthetic or observed, their provenance and the uncertainty of estimates. Do not use the results for care decisions without external validation, local recalibration and professional oversight.",
+      "Do not upload personally identifiable data. Use pseudonyms and keep the re-identification key outside the platform. Document provenance, dataset version, model version and the date of each analysis. State whether data were generated for demonstration or are observed, their provenance and the uncertainty of estimates. Do not use the results for care decisions without external validation, local recalibration and professional oversight.",
 
     deployTitle: "Deployment architecture",
     deployIntro:
@@ -752,7 +752,7 @@ POST /api/predictions
           </section>
 
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-[11px] leading-relaxed text-amber-900">
-            <strong>{tx.syntheticStrong}</strong> {tx.syntheticText}
+            <strong>{tx.demoCohortStrong}</strong> {tx.demoCohortText}
           </div>
           <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-[11px] leading-relaxed text-sky-900">
             <strong>{tx.observedStrong}</strong> {tx.observedText}
