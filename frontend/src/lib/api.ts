@@ -74,8 +74,13 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   }
   if (response.status === 204) return undefined as T;
   const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) return (await response.json()) as T;
-  return (await response.text()) as unknown as T;
+  if (!contentType.includes("application/json")) {
+    throw new ApiError(
+      response.status,
+      "La API devolvió una respuesta no válida. Verifique la configuración del backend."
+    );
+  }
+  return (await response.json()) as T;
 }
 
 export const api = {
