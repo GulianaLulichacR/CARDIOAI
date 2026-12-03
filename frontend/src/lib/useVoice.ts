@@ -26,21 +26,10 @@ export function useSpeechRecognition(lang: string, onFinal: (text: string) => vo
     setInterim("");
   }, []);
 
-  const start = useCallback(async () => {
+  const start = useCallback(() => {
     if (!supported) {
       setError("unsupported");
       return;
-    }
-    if (navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((track) => track.stop());
-      } catch (err) {
-        const name = err instanceof DOMException ? err.name : "";
-        setError(name === "NotFoundError" ? "audio-capture" : "not-allowed");
-        setListening(false);
-        return;
-      }
     }
     try {
       recognitionRef.current?.abort();
@@ -71,7 +60,7 @@ export function useSpeechRecognition(lang: string, onFinal: (text: string) => vo
       }
     };
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      if (event.error !== "aborted" && event.error !== "no-speech") {
+      if (event.error !== "aborted") {
         setError(event.error);
       }
       setListening(false);

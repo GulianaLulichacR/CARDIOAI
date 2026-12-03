@@ -52,6 +52,7 @@ const M = {
     micStop: "Detener dictado",
     micUnsupported: "El navegador no admite reconocimiento de voz. Use la escritura.",
     micError: "No se pudo iniciar el micrófono.",
+    noSpeech: "No se detectó voz. Intente de nuevo y hable después de iniciar el dictado.",
     ttsToggle: "Leer respuestas en voz alta",
     ttsUnsupported: "La síntesis de voz no está disponible en este navegador.",
     placeholder: "Escriba o dicte su pregunta sobre metodología, métricas, factores de riesgo o limitaciones…",
@@ -96,6 +97,7 @@ const M = {
     micStop: "Stop dictation",
     micUnsupported: "This browser does not support speech recognition. Please type instead.",
     micError: "The microphone could not be started.",
+    noSpeech: "No speech was detected. Try again and speak after starting dictation.",
     ttsToggle: "Read answers aloud",
     ttsUnsupported: "Speech synthesis is not available in this browser.",
     placeholder: "Type or dictate your question about methodology, metrics, risk factors or limitations…",
@@ -301,7 +303,11 @@ export default function AssistantPage() {
             )}
             {voice.error && (
               <p className="text-[11px] font-medium text-amber-700">
-                {voice.error === "unsupported" || !voice.supported ? tx.micUnsupported : tx.micError}
+                {voice.error === "unsupported" || !voice.supported
+                  ? tx.micUnsupported
+                  : voice.error === "no-speech"
+                    ? tx.noSpeech
+                    : tx.micError}
               </p>
             )}
           </div>

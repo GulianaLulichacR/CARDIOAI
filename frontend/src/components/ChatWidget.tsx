@@ -21,6 +21,7 @@ const M = {
     ttsOff: "Activar lectura en voz alta",
     mic: "Dictar por voz",
     micStop: "Detener dictado",
+    noSpeech: "No se detectó voz. Intenta de nuevo y habla después de iniciar el dictado.",
     send: "Enviar",
   },
   en: {
@@ -37,6 +38,7 @@ const M = {
     ttsOff: "Enable read aloud",
     mic: "Dictate by voice",
     micStop: "Stop dictation",
+    noSpeech: "No speech detected. Try again and speak after starting dictation.",
     send: "Send",
   },
 };
@@ -179,7 +181,9 @@ export default function ChatWidget() {
 
           {chat.voice.error && (
             <p className="border-t border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800">
-              {chat.voice.error === "not-allowed" || chat.voice.error === "service-not-allowed"
+              {chat.voice.error === "no-speech"
+                ? tx.noSpeech
+                : chat.voice.error === "not-allowed" || chat.voice.error === "service-not-allowed"
                 ? lang === "en"
                   ? "Microphone permission denied. Allow mic access in your browser."
                   : "Permiso de micrófono denegado. Habilita el micrófono en tu navegador."
