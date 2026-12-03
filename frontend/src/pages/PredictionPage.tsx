@@ -114,7 +114,7 @@ const M = {
       "Estimación individual o por lote con el modelo activo, umbral operativo documentado y explicación local de las contribuciones.",
     noActiveModel: "Sin modelo activo",
     demoNotice:
-      "Resultado de investigación sobre datos sintéticos. No es diagnóstico, no prescribe tratamiento y no sustituye la valoración de un profesional de la salud.",
+      "Resultado de investigación; el origen de los datos depende del modelo activo. No es diagnóstico, no prescribe tratamiento y no sustituye la valoración de un profesional de la salud.",
     noModelsTitle: "No hay modelos listos",
     noModelsMessage:
       "Entrene los modelos desde el módulo de Machine Learning. Al finalizar, el mejor AUC temporal se activa automáticamente y podrá generar predicciones.",
@@ -248,7 +248,7 @@ const M = {
       "Individual or batch estimation with the active model, a documented operating threshold, and local explanation of contributions.",
     noActiveModel: "No active model",
     demoNotice:
-      "Research result based on synthetic data. It is not a diagnosis, does not prescribe treatment, and does not replace assessment by a healthcare professional.",
+      "Research result; data provenance depends on the active model. It is not a diagnosis, does not prescribe treatment, and does not replace assessment by a healthcare professional.",
     noModelsTitle: "No ready models",
     noModelsMessage:
       "Train the models from the Machine Learning module. When finished, the best temporal AUC is activated automatically and you can generate predictions.",

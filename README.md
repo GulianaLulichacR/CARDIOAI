@@ -10,17 +10,27 @@ de decisiones.
 
 ## Estado científico
 
-- Cohorte de demostración **sintética** (1.200 registros) claramente etiquetada.
-- Dataset público incorporado: **Framingham Heart Study · CHD a 10 años**
-  (4.240 registros, 644 eventos, prevalencia 15,19 %), validado por SHA-256.
-- Resultados reproducibles con un único comando; ver `data/results/RESULTS.md`.
-- Informe de auditoría de la Fase 1: `docs/AUDITORIA_FASE1.md`.
+- Cohorte de demostración **sintética** (1.200 registros), generada con semilla fija
+  y etiquetada como demo. Se usa para poblar la instalación inicial.
+- Dataset docente **observado** derivado del Framingham Heart Study · CHD a 10 años
+  (4.240 registros, 644 eventos, prevalencia 15,19 %). Se obtiene de un espejo docente
+  en GitHub, se valida por SHA-256 y su referencia canónica es BioLINCC/NHLBI; no se
+  incluye el CSV en el repositorio.
+- Registrar Framingham no entrena ni activa automáticamente un modelo. Revise en
+  Modelos el origen del dataset del modelo activo: en la base de datos local, el
+  modelo activo aún está marcado como demo y fue entrenado con datos sintéticos.
+- Los resultados guardados en `data/results/` corresponden al experimento con
+  Framingham. Al no tener año de cohorte ni varias regiones, usan partición aleatoria:
+  no son validación temporal, geográfica ni externa.
+- Informe histórico de auditoría de la Fase 1 (evalúa el commit base de noviembre
+  de 2026, no el estado actual): `docs/AUDITORIA_FASE1.md`.
 
-Framingham **no contiene** PM2.5, espacio verde, ingreso, actividad física, alcohol,
-estrés, antecedente familiar, HDL ni visitas longitudinales. Esas variables se tratan
-como no disponibles: no se imputan ni se presentan como si hubieran sido medidas.
-Tampoco permite validación geográfica (una sola región) ni un C-index informativo
-(seguimiento administrativo fijo de 10 años).
+El archivo docente de Framingham **no contiene** PM2.5, espacio verde, ingreso,
+actividad física, alcohol, estrés, antecedente familiar, HDL, residencia urbana,
+visitas longitudinales ni año de cohorte. Esas variables se tratan como no disponibles:
+no se imputan ni se presentan como si hubieran sido medidas. Al ser una sola región,
+no permite validación geográfica; su seguimiento administrativo fijo de 10 años
+tampoco permite un C-index informativo.
 
 ## Arquitectura
 
@@ -82,7 +92,7 @@ Pasos internos:
 4. Crea un holdout honesto (aleatorio estratificado si no hay año de cohorte).
 5. Entrena Random Forest, XGBoost, Cox PH, XGBoost-Cox y LSTM-Attention-Cox.
 6. Selecciona el modelo activo por validación interna/CV, nunca por el holdout.
-7. Exporta tablas, figuras y un resumen a `data/results/`.
+7. Exporta tablas, figuras y `model_comparison.json` a `data/results/`.
 
 Salidas principales:
 

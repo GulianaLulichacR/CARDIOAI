@@ -29,8 +29,8 @@ FORMATS = {"pdf": "application/pdf", "docx": "application/vnd.openxmlformats-off
 
 DISCLAIMER = (
     "Documento generado por CARDIOAI con fines de investigación y demostración. Los datos y métricas "
-    "provenientes del dataset sintético no constituyen evidencia clínica. No usar para diagnóstico "
-    "ni para decisiones asistenciales sin validación externa y supervisión profesional."
+    "no constituyen evidencia clínica, independientemente de que el dataset sea sintético o observado. "
+    "No usar para diagnóstico ni para decisiones asistenciales sin validación externa y supervisión profesional."
 )
 
 
@@ -525,11 +525,18 @@ def generate_report(db: Session, user: User, report_type: str, fmt: str, days: i
     start = datetime.utcnow() - timedelta(days=max(1, min(days, 3650)))
     predictions = db.query(Prediction).filter(Prediction.created_at >= start).all()
     active = db.query(ModelRun).filter(ModelRun.is_active.is_(True)).first()
+    active_dataset = db.get(Dataset, active.dataset_id) if active and active.dataset_id else None
     meta = {
         "generated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
         "user": user.email,
         "period": f"{(datetime.utcnow() - start).days} días",
-        "source": "Base de datos CARDIOAI + dataset sintético de demostración",
+        "source": (
+            f"Base de datos CARDIOAI + dataset: {active_dataset.name}"
+            if active_dataset
+            else "Base de datos CARDIOAI; origen del dataset del modelo activo no disponible"
+            if active
+            else "Base de datos CARDIOAI; no hay modelo activo"
+        ),
         "demo": bool(active.is_demo) if active else True,
     }
     sections = _build_sections(db, report_type, start)

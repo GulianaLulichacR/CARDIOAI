@@ -80,8 +80,8 @@ app = FastAPI(
     title="CARDIOAI · Predicción explicable de riesgo cardiovascular",
     description=(
         "Plataforma de investigación para la predicción del riesgo cardiovascular con integración de "
-        "factores clínicos, conductuales y socioambientales. Los datos incluidos son sintéticos y de "
-        "demostración. No es un dispositivo médico."
+        "factores clínicos, conductuales y socioambientales. Incluye una cohorte sintética de demostración "
+        "y admite datasets observados como Framingham. No es un dispositivo médico."
     ),
     version=settings.app_version,
     docs_url="/api/docs",

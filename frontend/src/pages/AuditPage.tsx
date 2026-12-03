@@ -111,7 +111,7 @@ const M = {
     resultCol: "Resultado",
     detail: "Detalle",
     demoNotice:
-      "La bitácora registra actividad de la plataforma, no evidencia clínica. Los datos de la cohorte son sintéticos y las acciones deben interpretarse en el contexto de una demostración técnica.",
+      "La bitácora registra actividad de la plataforma, no evidencia clínica. CARDIOAI usa una cohorte sintética de demostración y admite datasets observados; interprete cada acción según la procedencia del modelo y los datos.",
     errorLoad: "No se pudo cargar la bitácora.",
   },
   en: {
@@ -159,7 +159,7 @@ const M = {
     resultCol: "Result",
     detail: "Detail",
     demoNotice:
-      "The audit log records platform activity, not clinical evidence. Cohort data are synthetic and actions should be read in the context of a technical demonstration.",
+      "The audit log records platform activity, not clinical evidence. CARDIOAI uses a synthetic demo cohort and supports observed datasets; interpret each action according to the model and data provenance.",
     errorLoad: "The audit log could not be loaded.",
   },
 };

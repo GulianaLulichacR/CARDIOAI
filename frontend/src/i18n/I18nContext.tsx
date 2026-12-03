@@ -32,7 +32,7 @@ const ES: Dictionary = {
   "nav.docs": "Documentación",
 
   "brand.tagline": "Riesgo explicable",
-  "layout.demo": "Datos sintéticos de demostración. No es un dispositivo médico.",
+  "layout.demo": "Cohorte sintética de demo; también se admite Framingham observado. No es dispositivo médico.",
   "layout.online": "Sistema operativo",
   "layout.env": "Entorno demo",
   "layout.alerts": "Alertas",
@@ -42,7 +42,7 @@ const ES: Dictionary = {
   "layout.openMenu": "Abrir menú",
   "layout.closeMenu": "Cerrar menú",
   "layout.footer":
-    "CARDIOAI · Plataforma de investigación con datos sintéticos · No usar para diagnóstico ni decisiones clínicas",
+    "CARDIOAI · Investigación con cohortes sintéticas y observadas · No usar para diagnóstico ni decisiones clínicas",
 
   "common.loading": "Cargando información…",
   "common.retry": "Reintentar",
@@ -80,7 +80,7 @@ const ES: Dictionary = {
   "common.select": "Seleccione…",
   "common.optional": "opcional",
   "common.demoNotice":
-    "Entorno de demostración: los datos son sintéticos y las métricas no constituyen evidencia clínica.",
+    "CARDIOAI incluye una cohorte sintética de demo y admite Framingham observado. El origen de las métricas depende del dataset usado por el modelo; no constituyen evidencia clínica.",
 
   "theme.light": "Modo claro",
   "theme.dark": "Modo oscuro",
@@ -128,7 +128,7 @@ const EN: Dictionary = {
   "nav.docs": "Documentation",
 
   "brand.tagline": "Explainable risk",
-  "layout.demo": "Synthetic demonstration data. Not a medical device.",
+  "layout.demo": "Synthetic demo cohort; observed Framingham is also supported. Not a medical device.",
   "layout.online": "System operational",
   "layout.env": "Demo environment",
   "layout.alerts": "Alerts",
@@ -138,7 +138,7 @@ const EN: Dictionary = {
   "layout.openMenu": "Open menu",
   "layout.closeMenu": "Close menu",
   "layout.footer":
-    "CARDIOAI · Research platform using synthetic data · Not for diagnosis or clinical decisions",
+    "CARDIOAI · Research with synthetic and observed cohorts · Not for diagnosis or clinical decisions",
 
   "common.loading": "Loading information…",
   "common.retry": "Retry",
@@ -176,7 +176,7 @@ const EN: Dictionary = {
   "common.select": "Select…",
   "common.optional": "optional",
   "common.demoNotice":
-    "Demonstration environment: data are synthetic and metrics do not constitute clinical evidence.",
+    "CARDIOAI includes a synthetic demo cohort and supports observed Framingham data. Metric provenance depends on the dataset used by each model; metrics are not clinical evidence.",
 
   "theme.light": "Light mode",
   "theme.dark": "Dark mode",

@@ -1,8 +1,7 @@
 """Ingesta reproducible de datasets públicos para CARDIOAI.
 
-El repositorio incluye únicamente una cohorte sintética de demostración. Este
-módulo permite incorporar una fuente observada con procedencia verificable,
-sin inventar variables que el dataset no contiene.
+CARDIOAI genera una cohorte sintética de demostración y permite incorporar fuentes
+observadas con procedencia verificable, sin inventar variables que no contienen.
 
 Dataset incorporado: Framingham Heart Study, archivo docente de enfermedad
 coronaria a 10 años (4.240 registros, 16 columnas). El archivo se valida por
@@ -78,13 +77,18 @@ class PublicDatasetSpec:
 FRAMINGHAM = PublicDatasetSpec(
     key="framingham",
     name="Framingham Heart Study · CHD a 10 años (archivo docente)",
-    source="Framingham Heart Study (NHLBI / Boston University); archivo docente desidentificado",
+    source=(
+        "Framingham Heart Study (NHLBI / Boston University); archivo docente desidentificado, "
+        "distribuido mediante espejo de GitHub"
+    ),
     license="Uso docente y de investigación; datos desidentificados. Ver condiciones de BioLINCC/NHLBI.",
     description=(
-        "Cohorte observada de 4.240 participantes del Framingham Heart Study con enfermedad "
-        "coronaria incidente a 10 años (TenYearCHD). Variables clínicas y educativas. No contiene "
-        "PM2.5, espacio verde, ingreso, actividad física, alcohol, estrés, antecedente familiar, "
-        "HDL ni visitas longitudinales; esas variables se tratan como no disponibles."
+        "Archivo docente desidentificado derivado de datos observados de 4.240 participantes del "
+        "Framingham Heart Study, con enfermedad coronaria incidente a 10 años (TenYearCHD). El CSV "
+        "se descarga desde un espejo de GitHub; la referencia canónica es BioLINCC/NHLBI y la "
+        "verificación SHA-256 confirma integridad del archivo, no su procedencia. No contiene PM2.5, "
+        "espacio verde, ingreso, actividad física, alcohol, estrés, antecedente familiar, HDL, "
+        "residencia urbana, visitas longitudinales ni año de cohorte; no se imputan esas variables."
     ),
     citation=(
         "D'Agostino RB Sr, Vasan RS, Pencina MJ, Wolf PA, Cobain M, Massaro JM, Kannel WB. "
@@ -109,6 +113,7 @@ FRAMINGHAM = PublicDatasetSpec(
         "green_space",
         "stress_level",
         "urban",
+        "cohort_year",
     ),
 )
 

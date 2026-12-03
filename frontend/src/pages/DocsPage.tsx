@@ -78,11 +78,11 @@ const M = {
     ],
     limitationsTitle: "Limitaciones declaradas",
     limitations: [
-      "El dataset incluido es SINTÉTICO y se generó con una semilla fija para demostración técnica; no representa población real.",
+      "CARDIOAI genera una cohorte sintética para demo y permite registrar el archivo docente observado de Framingham. El origen de cada resultado depende del dataset usado para entrenar el modelo; registre y compruebe su procedencia.",
       "Las métricas de los modelos no constituyen evidencia clínica ni han sido validadas por pares.",
       "Los umbrales de riesgo (bajo/moderado/alto) son configurables y de demostración; no provienen de una guía clínica validada para esta población.",
-      "La validación es temporal y geográfica interna sobre datos sintéticos; no sustituye validación externa.",
-      "No se ha realizado recalibración con datos locales ni análisis de equidad con datos reales.",
+      "La validación depende de las variables disponibles. Framingham no contiene año de cohorte y procede de una sola región: no permite validación temporal ni geográfica; tampoco sustituye validación externa.",
+      "No se ha realizado recalibración local ni análisis de equidad que permita sustentar uso asistencial.",
       "La recuperación de contraseña no envía correo automático: requiere intervención administrativa.",
       "La revocación de sesiones JWT no está implementada del lado servidor; el token expira según configuración.",
       "La integración con n8n, MinIO, MLflow y un LLM requiere credenciales y servicios externos; se entregan flujos y configuración, no credenciales.",
@@ -108,11 +108,11 @@ const M = {
     validationSteps: [
       {
         lead: "1. Temporal.",
-        text: "Las cohortes más recientes (cuantil 80 de cohort_year) se reservan como prueba.",
+        text: "Cuando existe cohort_year, las cohortes más recientes (cuantil 80) se reservan como prueba; Framingham no tiene esa variable y no permite esta evaluación.",
       },
       {
         lead: "2. Geográfica.",
-        text: "Una región con tamaño suficiente se retiene por completo para evaluar transporte territorial.",
+        text: "Solo es posible si los datos contienen más de una región con tamaño suficiente. Framingham contiene una sola región y no permite evaluar transporte territorial.",
       },
       {
         lead: "3. Interna.",
@@ -184,6 +184,9 @@ const M = {
     syntheticStrong: "Datos sintéticos.",
     syntheticText:
       "La cohorte de 1.200 registros se genera con semilla fija 42 y un predictor lineal ilustrativo. No proviene de historias clínicas, encuestas poblacionales ni registros oficiales. Las prevalencias y asociaciones son artificiales y no deben citarse como hallazgos.",
+    observedStrong: "Dataset observado disponible.",
+    observedText:
+      "CARDIOAI admite registrar el archivo docente desidentificado derivado de Framingham (4.240 participantes; desenlace TenYearCHD). Se descarga desde un espejo de GitHub; la referencia canónica es BioLINCC/NHLBI. SHA-256 verifica la integridad del archivo, no su procedencia. No se incluye en el repositorio ni se importa automáticamente en una instalación nueva. Registrar el dataset no entrena ni activa un modelo. No contiene año de cohorte ni varias regiones, y no aporta HDL, actividad física, alcohol, ingreso, antecedente familiar, PM2.5, espacio verde, estrés, residencia urbana ni visitas longitudinales; esas variables se conservan como no disponibles. El seguimiento es fijo a 10 años, sin tiempos individuales de censura; el C-index no es informativo.",
     thresholdsTitle: "Umbrales de estratificación",
     thresholdLow: "Bajo: probabilidad < {low}%",
     thresholdModerate: "Moderado: entre {low}% y {high}%",
@@ -221,7 +224,7 @@ const M = {
     ],
     goodPracticesTitle: "Buenas prácticas de uso",
     goodPracticesText:
-      "No cargue datos personales identificables. Use seudónimos y mantenga la llave de reidentificación fuera de la plataforma. Documente procedencia, versión del dataset, versión del modelo y fecha de cada análisis. Comunique siempre el carácter sintético de los datos y la incertidumbre de las estimaciones. No use los resultados para decisiones asistenciales sin validación externa, recalibración local y supervisión profesional.",
+      "No cargue datos personales identificables. Use seudónimos y mantenga la llave de reidentificación fuera de la plataforma. Documente procedencia, versión del dataset, versión del modelo y fecha de cada análisis. Comunique si los datos son sintéticos u observados, su procedencia y la incertidumbre de las estimaciones. No use los resultados para decisiones asistenciales sin validación externa, recalibración local y supervisión profesional.",
 
     deployTitle: "Arquitectura de despliegue",
     deployIntro:
@@ -311,11 +314,11 @@ const M = {
     ],
     limitationsTitle: "Declared limitations",
     limitations: [
-      "The included dataset is SYNTHETIC and was generated with a fixed seed for technical demonstration; it does not represent a real population.",
+      "CARDIOAI generates a synthetic demo cohort and supports registering the observed Framingham teaching file. Result provenance depends on the dataset used to train each model; record and verify its source.",
       "Model metrics do not constitute clinical evidence and have not been peer reviewed.",
       "Risk thresholds (low/moderate/high) are configurable and for demonstration; they do not come from a clinical guideline validated for this population.",
-      "Validation is internal temporal and geographic validation on synthetic data; it does not replace external validation.",
-      "No recalibration with local data or equity analysis with real data has been performed.",
+      "Validation depends on available variables. Framingham has no cohort year and comes from a single region: it does not support temporal or geographic validation and this does not replace external validation.",
+      "No local recalibration or equity analysis supporting clinical use has been performed.",
       "Password recovery does not send automatic email: it requires administrative intervention.",
       "Server-side JWT session revocation is not implemented; the token expires according to configuration.",
       "Integration with n8n, MinIO, MLflow and an LLM requires external credentials and services; flows and configuration are provided, not credentials.",
@@ -341,11 +344,11 @@ const M = {
     validationSteps: [
       {
         lead: "1. Temporal.",
-        text: "The most recent cohorts (80th quantile of cohort_year) are held out as test.",
+        text: "When cohort_year is available, the most recent cohorts (80th quantile) are held out as test; Framingham lacks this variable and cannot support this evaluation.",
       },
       {
         lead: "2. Geographic.",
-        text: "One sufficiently large region is held out entirely to assess territorial transport.",
+        text: "Only possible when data contain multiple sufficiently large regions. Framingham contains one region and cannot assess geographic transport.",
       },
       {
         lead: "3. Internal.",
@@ -417,6 +420,9 @@ const M = {
     syntheticStrong: "Synthetic data.",
     syntheticText:
       "The 1,200-record cohort is generated with a fixed seed of 42 and an illustrative linear predictor. It does not come from medical records, population surveys or official registries. Prevalences and associations are artificial and should not be cited as findings.",
+    observedStrong: "Observed dataset supported.",
+    observedText:
+      "CARDIOAI supports registering a de-identified teaching file derived from Framingham (4,240 participants; TenYearCHD outcome). It is downloaded from a GitHub mirror; BioLINCC/NHLBI is the canonical reference. SHA-256 verifies file integrity, not provenance. The file is not included in the repository or imported automatically into a new installation. Registering it does not train or activate a model. It has no cohort year and only one region, and does not provide HDL, physical activity, alcohol, income, family history, PM2.5, green space, stress, urban residence or longitudinal visits; these variables remain unavailable. Follow-up is fixed at 10 years, without individual censoring times, so the C-index is not informative.",
     thresholdsTitle: "Stratification thresholds",
     thresholdLow: "Low: probability < {low}%",
     thresholdModerate: "Moderate: between {low}% and {high}%",
@@ -455,7 +461,7 @@ const M = {
     ],
     goodPracticesTitle: "Good usage practices",
     goodPracticesText:
-      "Do not upload personally identifiable data. Use pseudonyms and keep the re-identification key outside the platform. Document provenance, dataset version, model version and the date of each analysis. Always communicate the synthetic nature of the data and the uncertainty of the estimates. Do not use the results for care decisions without external validation, local recalibration and professional oversight.",
+      "Do not upload personally identifiable data. Use pseudonyms and keep the re-identification key outside the platform. Document provenance, dataset version, model version and the date of each analysis. State whether data are synthetic or observed, their provenance and the uncertainty of estimates. Do not use the results for care decisions without external validation, local recalibration and professional oversight.",
 
     deployTitle: "Deployment architecture",
     deployIntro:
@@ -747,6 +753,9 @@ POST /api/predictions
 
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-[11px] leading-relaxed text-amber-900">
             <strong>{tx.syntheticStrong}</strong> {tx.syntheticText}
+          </div>
+          <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-[11px] leading-relaxed text-sky-900">
+            <strong>{tx.observedStrong}</strong> {tx.observedText}
           </div>
 
           <section className="card p-5">

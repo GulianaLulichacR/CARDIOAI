@@ -10,6 +10,8 @@
 | Entorno de prueba | Windows 11, Python 3.12.0 (venv), SQLite aislado `data/audit.db`, puerto 8010 |
 | Autor | Auditoría técnica automatizada |
 
+> **Nota de vigencia:** este informe describe exclusivamente el estado del commit base y del entorno de prueba indicados arriba. Sus hallazgos sobre datasets, modelos y funcionalidades son históricos y no describen necesariamente el estado actual del repositorio.
+
 > **Veredicto general:** la aplicación **arranca y buena parte de sus módulos operativos funciona**, pero **todavía no es un experimento científico reproducible**: solo existe una cohorte sintética, el entrenamiento falla en XGBoost, la inferencia quedó inoperante por artefactos ilegibles, la validación territorial tiene fuga de información y no hay instrucciones ni pruebas automatizadas de instalación/ejecución. No debe enviarse el manuscrito con los valores simulados actuales.
 
 ---
