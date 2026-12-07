@@ -1,0 +1,4 @@
+Python 3.12.0; numpy 2.1.3; pandas 2.3.3; torch 2.15.0+cpu; optuna 5.1.0
+Modo: rapido; semilla 42; ensayos 6; CV 3x2; bootstrap 100; bootstrap optimismo 6; MICE m=2
+Registros: 4240; eventos: 644 (15.19%); predictores: 14
+Tiempo total: 5.0 min
