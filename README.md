@@ -42,6 +42,74 @@ tampoco permite un C-index informativo.
 | Reportes | ReportLab, python-docx, openpyxl |
 | Asistente | TF-IDF + coseno (modo extractivo); LLM opcional |
 
+## ¿Qué permite hacer CARDIOAI?
+
+CARDIOAI es una plataforma de investigación y demostración que organiza el ciclo
+completo de una evaluación cardiovascular asistida por modelos:
+
+- explorar pacientes y variables registradas;
+- revisar la procedencia y calidad de los datasets;
+- comparar modelos de riesgo y sus métricas;
+- calcular una estimación individual con explicación local;
+- generar reportes y conservar trazabilidad mediante auditoría;
+- consultar la documentación metodológica y el funcionamiento técnico.
+
+Está dirigida a revisores científicos, investigadores, profesionales de salud,
+docentes y público interesado en reproducibilidad y gobernanza de sistemas de
+inteligencia artificial. No sustituye el diagnóstico de un profesional ni debe
+utilizarse para tomar decisiones clínicas.
+
+## Flujo de uso
+
+1. **Acceda al sistema.** Use una cuenta asignada o una credencial de demostración.
+   Las credenciales locales se muestran en la pantalla de inicio y deben cambiarse
+   antes de cualquier despliegue compartido.
+2. **Revise el panel operativo.** El dashboard resume pacientes activos,
+   predicciones del período y alertas asociadas al entorno demo.
+3. **Explore los datos y modelos.** En Datasets revise procedencia y calidad; en
+   Modelos compare enfoque, discriminación, calibración y estado activo.
+4. **Realice una predicción.** Seleccione un paciente o use ingreso manual,
+   confirme las variables disponibles y calcule el riesgo.
+5. **Interprete el resultado.** Distinga entre estimación de demostración y
+   evidencia clínica. Revise las métricas, el origen del modelo y las limitaciones.
+6. **Exporte o audite.** Use reportes para documentar resultados y Auditoría
+   para consultar acciones y navegación dentro de la plataforma.
+
+### Pantallas del sistema
+
+#### Inicio de sesión y selección de rol
+
+La pantalla inicial presenta las credenciales de demostración por rol y las
+reglas básicas de uso. Esta vista permite distinguir entre acceso operativo y
+entorno público de revisión.
+
+![Pantalla de inicio de sesión](docs/screenshots/01-login.png)
+
+#### Dashboard
+
+El dashboard ofrece una vista general del estado operativo: cohortes disponibles,
+predicciones acumuladas y alertas. Los indicadores deben interpretarse como
+información demostrativa hasta comprobar el origen del modelo activo.
+
+![Dashboard operativo](docs/screenshots/02-dashboard.png)
+
+#### Predicción y explicación
+
+La pantalla de predicción admite ingreso manual o selección de paciente. Permite
+visualizar el modelo utilizado, estimar probabilidad y nivel de riesgo, y revisar
+la explicación local de los factores que influyen en el resultado.
+
+![Predicción y estratificación](docs/screenshots/03-prediction.png)
+
+#### Comparación de modelos
+
+La vista de modelos muestra el modelo activo, alternativas disponibles y
+métricas de desempeño para apoyar la inspección científica y la trazabilidad.
+Las comparaciones reproducibles proceden del experimento configurado y no
+constituyen validación clínica externa.
+
+![Comparación de modelos](docs/screenshots/04-models.png)
+
 ## Instalación
 
 ```powershell
